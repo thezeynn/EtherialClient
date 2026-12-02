@@ -16,6 +16,7 @@ namespace AtelierClothingClient.MapSystem.Core
         private RoadPathfinder _pathfinder;
         private MapTextureFactory _texFactory;
         private MapUIController _uiController;
+        private RoadPlacementGuard _roadGuard;
 
         private bool _levelInitialized;
         private string _lastLevelName;
@@ -44,6 +45,8 @@ namespace AtelierClothingClient.MapSystem.Core
             _roadBuilder = new RoadGraphBuilder();
             _pathfinder = new RoadPathfinder(_roadBuilder);
             _uiController = new MapUIController(this, _dataService, _texFactory);
+            _roadGuard = new RoadPlacementGuard(_roadBuilder, _texFactory);
+            _roadGuard.Initialize();
 
             _dataService.OnDataChanged += HandleMapDataChanged;
             _dataService.OnRoadConfigChanged += HandleRoadConfigChanged;
@@ -54,6 +57,7 @@ namespace AtelierClothingClient.MapSystem.Core
         {
             if (_roadBuildRoutine != null) StopCoroutine(_roadBuildRoutine);
             SetMapOpen(false, restoreHudImmediately: false);
+            _roadGuard?.Dispose();
             _uiController?.Dispose();
             _dataService?.DisposeLevelTextures();
             _texFactory?.Dispose();
@@ -79,6 +83,7 @@ namespace AtelierClothingClient.MapSystem.Core
             {
                 if (IsMapOpen) SetMapOpen(false);
                 _uiController.SetMinimapVisible(false);
+                _roadGuard?.UpdateGuard(null, true);
                 return;
             }
 
@@ -118,6 +123,7 @@ namespace AtelierClothingClient.MapSystem.Core
 
             UpdateGpsTracking(localPlayer);
             _uiController.Tick(localPlayer, IsMapOpen, _hasActiveGps, _gpsTargetPos, _gpsTargetTitle, _cachedRoadDistance);
+            _roadGuard?.UpdateGuard(localPlayer, IsMapOpen || AtelierShopClientController.IsShopSessionActive || MapReflectionHelper.IsPauseMenuOpen());
         }
 
         private void LateUpdate()
@@ -144,6 +150,10 @@ namespace AtelierClothingClient.MapSystem.Core
             {
                 MapReflectionHelper.SetGameCursorShown(true);
             }
+            else if (Player.LocalPlayer != null)
+            {
+                _roadGuard?.UpdateGuard(Player.LocalPlayer, AtelierShopClientController.IsShopSessionActive || MapReflectionHelper.IsPauseMenuOpen());
+            }
         }
 
         private void InitializeForLevel(string levelName)
@@ -158,7 +168,6 @@ namespace AtelierClothingClient.MapSystem.Core
 
             if (_roadBuildRoutine != null) StopCoroutine(_roadBuildRoutine);
             _roadBuildRoutine = StartCoroutine(BuildRoadsRoutine());
-            _uiController.Rebuild3DBuildings();
         }
 
         private IEnumerator BuildRoadsRoutine()
@@ -167,6 +176,7 @@ namespace AtelierClothingClient.MapSystem.Core
             if (!_levelInitialized || !Level.isLoaded) yield break;
 
             yield return _roadBuilder.BuildRoadGraphCoroutine(_dataService.GetEffectiveMapSize(), _dataService.CustomRoadKeywords);
+            _uiController.Rebuild3DBuildings();
 
             if (_hasActiveGps && Player.LocalPlayer != null)
             {
@@ -184,6 +194,7 @@ namespace AtelierClothingClient.MapSystem.Core
             ClearGps();
             _roadBuilder.Clear();
             _uiController.SetMinimapVisible(false);
+            _roadGuard?.UpdateGuard(null, true);
             _dataService.DisposeLevelTextures();
         }
 
@@ -230,6 +241,7 @@ namespace AtelierClothingClient.MapSystem.Core
                 MapReflectionHelper.SetGameCursorShown(true);
                 _uiController.SetMinimapVisible(false);
                 _uiController.SetFullscreenMapVisible(true);
+                _roadGuard?.UpdateGuard(null, true);
 
                 if (Player.LocalPlayer != null)
                 {
@@ -375,7 +387,7 @@ namespace AtelierClothingClient.MapSystem.Core
             _pathfinder.EvaluateRouteGuidance(_routeWaypoints, _gpsTargetPos, posXZ, ref _routeWaypointIdx, out _, out Vector2 lookahead, out _);
             return lookahead;
         }
-        
+
         public void GetTurnByTurnInstruction(Vector2 posXZ, float playerYawDeg, out TurnDirection dir, out float distMeters)
         {
             if (!_hasActiveGps)

@@ -617,8 +617,13 @@ namespace AtelierClothingClient.MapSystem.UI
                     UpdateMinimap2D(pNorm, yaw, dt, isInVehicle, hasActiveGps, gpsTargetPos);
                 }
 
-                if (_ui.NavTurnBannerObj != null && _ui.NavTurnBannerObj.activeSelf != hasActiveGps)
-                    _ui.NavTurnBannerObj.SetActive(hasActiveGps);
+                // Dönüş uyarı kutusunu sadece araç içerisindeyken ve aktif GPS varken göster
+                bool showTurnBanner = hasActiveGps && isInVehicle;
+                if (_ui.NavTurnBannerObj != null && _ui.NavTurnBannerObj.activeSelf != showTurnBanner)
+                {
+                    _ui.NavTurnBannerObj.SetActive(showTurnBanner);
+                    if (showTurnBanner) _nextMiniTextUpdateAt = 0f;
+                }
 
                 if (Time.unscaledTime >= _nextMiniTextUpdateAt)
                 {
@@ -630,7 +635,15 @@ namespace AtelierClothingClient.MapSystem.UI
                         string dStr = showDist >= 1000f ? $"{(showDist / 1000f):0.00} km" : $"{showDist:F0} m";
                         if (_lastMiniDistText != dStr) { _lastMiniDistText = dStr; _ui.TxtMiniDist.text = dStr; }
 
-                        UpdateNavTurnBanner(posXZ, yaw);
+                        if (showTurnBanner)
+                        {
+                            UpdateNavTurnBanner(posXZ, yaw);
+                        }
+                        else
+                        {
+                            _lastTurnText = "";
+                            _lastTurnDir = TurnDirection.None;
+                        }
                     }
                     else
                     {
