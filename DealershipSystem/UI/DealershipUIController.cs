@@ -7,6 +7,12 @@ namespace AtelierClothingClient.DealershipSystem.UI
 {
     public class DealershipUIController
     {
+        private static readonly Color ColPink     = new Color(1.00f, 0.48f, 0.76f, 1f);
+        private static readonly Color ColMint     = new Color(0.18f, 0.88f, 0.66f, 1f);
+        private static readonly Color ColIdleBtn  = new Color(0.155f, 0.160f, 0.192f, 1f);
+        private static readonly Color ColDarkText = new Color(0.07f, 0.07f, 0.09f, 1f);
+        private static readonly Color ColMuted    = new Color(0.54f, 0.56f, 0.63f, 1f);
+
         private readonly DealershipClientController _controller;
         private readonly DealershipDataService _data;
         private readonly DealershipTextureFactory _tex;
@@ -82,7 +88,8 @@ namespace AtelierClothingClient.DealershipSystem.UI
 
             _ui.TxtCategoryBadge.text = string.IsNullOrWhiteSpace(dto.Category) ? "GALERİ" : dto.Category.ToUpperInvariant();
             _ui.TxtVehicleName.text = dto.Name;
-            _ui.TxtBalance.text = _data.HasServerBalance ? $"Bakiye: {_data.CurrencySymbol}{_data.PlayerBalance:N0}" : "";
+            if (_ui.TxtBalance != null)
+                _ui.TxtBalance.text = _data.HasServerBalance ? $"Bakiye: {_data.CurrencySymbol}{_data.PlayerBalance:N0}" : "";
 
             _ui.TxtSpeedValue.text = dto.MaxSpeedKmh > 1f ? $"~{dto.MaxSpeedKmh:F0} km/h" : "Standart";
             _ui.TxtSeatsValue.text = $"{dto.SeatCount} Kişilik";
@@ -151,14 +158,10 @@ namespace AtelierClothingClient.DealershipSystem.UI
             string city = string.IsNullOrWhiteSpace(_data.CityPlateCode) ? "34" : _data.CityPlateCode;
             if (_ui.TxtPlateCityFixed != null) _ui.TxtPlateCityFixed.text = city;
 
-            Color activeBg = new Color(0.14f, 0.72f, 0.92f, 1f);
-            Color idleBg = new Color(0.13f, 0.17f, 0.24f, 1f);
-            Color goldBg = new Color(0.95f, 0.74f, 0.24f, 1f);
-
-            if (_ui.ImgPlateAutoBg != null) _ui.ImgPlateAutoBg.color = _useCustomPlate ? idleBg : activeBg;
-            if (_ui.TxtPlateAuto != null) _ui.TxtPlateAuto.color = Color.white;
-            if (_ui.ImgPlateCustomBg != null) _ui.ImgPlateCustomBg.color = _useCustomPlate ? goldBg : idleBg;
-            if (_ui.TxtPlateCustom != null) _ui.TxtPlateCustom.color = _useCustomPlate ? new Color(0.05f, 0.06f, 0.09f) : Color.white;
+            if (_ui.ImgPlateAutoBg != null) _ui.ImgPlateAutoBg.color = _useCustomPlate ? ColIdleBtn : ColPink;
+            if (_ui.TxtPlateAuto != null) _ui.TxtPlateAuto.color = _useCustomPlate ? Color.white : ColDarkText;
+            if (_ui.ImgPlateCustomBg != null) _ui.ImgPlateCustomBg.color = _useCustomPlate ? ColPink : ColIdleBtn;
+            if (_ui.TxtPlateCustom != null) _ui.TxtPlateCustom.color = _useCustomPlate ? ColDarkText : Color.white;
 
             if (_ui.CustomPlateInputsObj != null) _ui.CustomPlateInputsObj.SetActive(_useCustomPlate);
             if (_ui.AutoPlateHintObj != null) _ui.AutoPlateHintObj.SetActive(!_useCustomPlate);
@@ -178,19 +181,19 @@ namespace AtelierClothingClient.DealershipSystem.UI
                 {
                     plateFee = _data.CustomPlatePrice2Digit;
                     _ui.TxtPlateFeeInfo.text = $"2 Haneli VIP Özel Plaka: +{_data.CurrencySymbol}{plateFee:N0}";
-                    _ui.TxtPlateFeeInfo.color = new Color(0.95f, 0.74f, 0.24f, 1f);
+                    _ui.TxtPlateFeeInfo.color = ColPink;
                 }
                 else if (digits.Length == 3)
                 {
                     plateFee = _data.CustomPlatePrice3Digit;
                     _ui.TxtPlateFeeInfo.text = $"3 Haneli Özel Plaka: +{_data.CurrencySymbol}{plateFee:N0}";
-                    _ui.TxtPlateFeeInfo.color = new Color(0.14f, 0.72f, 0.92f, 1f);
+                    _ui.TxtPlateFeeInfo.color = ColMint;
                 }
                 else
                 {
                     plateFee = _data.CustomPlatePrice3Digit;
                     _ui.TxtPlateFeeInfo.text = $"2 Haneli: +{_data.CurrencySymbol}{_data.CustomPlatePrice2Digit:N0}  •  3 Haneli: +{_data.CurrencySymbol}{_data.CustomPlatePrice3Digit:N0}";
-                    _ui.TxtPlateFeeInfo.color = new Color(0.60f, 0.68f, 0.78f, 1f);
+                    _ui.TxtPlateFeeInfo.color = ColMuted;
                 }
             }
             else
@@ -209,9 +212,8 @@ namespace AtelierClothingClient.DealershipSystem.UI
                     : "Sunucu Fiyatı";
 
                 bool canAfford = !_data.HasServerBalance || !_currentDto.HasServerPrice || _data.PlayerBalance >= total;
-                _ui.ImgBuyBg.color = canAfford
-                    ? new Color(0.14f, 0.74f, 0.45f, 1f)
-                    : new Color(0.45f, 0.16f, 0.18f, 0.90f);
+                _ui.ImgBuyBg.color = canAfford ? ColPink : new Color(0.28f, 0.12f, 0.16f, 0.96f);
+                _ui.TxtBuyBtn.color = canAfford ? ColDarkText : new Color(0.95f, 0.55f, 0.60f, 1f);
                 _ui.TxtBuyBtn.text = canAfford ? "SATIN AL" : "BAKİYE YETERSİZ";
             }
         }
@@ -264,9 +266,9 @@ namespace AtelierClothingClient.DealershipSystem.UI
                 _ui.SwatchFills[i].color = swatches[i].SwatchColor;
                 bool sel = i == selectedIdx;
                 _ui.SwatchBorders[i].color = sel
-                    ? new Color(0.14f, 0.86f, 1.0f, 1f)
-                    : new Color(1f, 1f, 1f, 0.18f);
-                _ui.SwatchButtons[i].transform.localScale = sel ? new Vector3(1.08f, 1.08f, 1f) : Vector3.one;
+                    ? ColPink
+                    : new Color(1f, 1f, 1f, 0.28f);
+                _ui.SwatchButtons[i].transform.localScale = sel ? new Vector3(1.10f, 1.10f, 1f) : Vector3.one;
             }
 
             if (selectedIdx >= 0 && selectedIdx < swatches.Count)
@@ -302,7 +304,7 @@ namespace AtelierClothingClient.DealershipSystem.UI
             int s = remainingSec % 60;
             _ui.TxtTestTimer.text = $"Kalan Süre: {m:00}:{s:00}";
             _ui.TxtTestTimer.color = remainingSec <= 10
-                ? new Color(0.98f, 0.35f, 0.35f, 1f)
+                ? new Color(0.98f, 0.35f, 0.42f, 1f)
                 : Color.white;
         }
 
@@ -313,8 +315,8 @@ namespace AtelierClothingClient.DealershipSystem.UI
             if (_ui.ImgToastBorder != null)
             {
                 _ui.ImgToastBorder.color = isError
-                    ? new Color(0.92f, 0.24f, 0.28f, 1f)
-                    : new Color(0.16f, 0.78f, 0.48f, 1f);
+                    ? new Color(0.94f, 0.28f, 0.36f, 1f)
+                    : ColMint;
             }
             _ui.ToastBanner.SetActive(true);
             _toastHideAt = Time.unscaledTime + 3.5f;

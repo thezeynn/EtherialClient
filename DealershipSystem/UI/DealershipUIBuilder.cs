@@ -62,14 +62,16 @@ namespace AtelierClothingClient.DealershipSystem.UI
 
     public static class DealershipUIBuilder
     {
-        private static readonly Color ColGlassDark = new Color(0.042f, 0.054f, 0.084f, 0.95f);
-        private static readonly Color ColGlassCard = new Color(0.078f, 0.098f, 0.146f, 0.96f);
-        private static readonly Color ColBorderHair = new Color(1f, 1f, 1f, 0.10f);
-        private static readonly Color ColCyan = new Color(0.14f, 0.72f, 0.92f, 1f);
-        private static readonly Color ColGold = new Color(0.95f, 0.74f, 0.24f, 1f);
-        private static readonly Color ColGreen = new Color(0.14f, 0.74f, 0.45f, 1f);
-        private static readonly Color ColCrimson = new Color(0.80f, 0.22f, 0.26f, 1f);
-        private static readonly Color ColMuted = new Color(0.60f, 0.68f, 0.78f, 1f);
+        private static readonly Color ColCharcoalPanel = new Color(0.082f, 0.086f, 0.102f, 0.96f);
+        private static readonly Color ColCharcoalCard  = new Color(0.114f, 0.118f, 0.141f, 0.97f);
+        private static readonly Color ColCharcoalBtn   = new Color(0.155f, 0.160f, 0.192f, 1.00f);
+        private static readonly Color ColBorderHair    = new Color(1f, 1f, 1f, 0.14f);
+        private static readonly Color ColBorderPanel   = new Color(1f, 1f, 1f, 0.16f);
+        private static readonly Color ColPink          = new Color(1.00f, 0.48f, 0.76f, 1f);
+        private static readonly Color ColPinkSoft      = new Color(1.00f, 0.62f, 0.83f, 1f);
+        private static readonly Color ColMint          = new Color(0.18f, 0.88f, 0.66f, 1f);
+        private static readonly Color ColMuted         = new Color(0.55f, 0.58f, 0.65f, 1f);
+        private static readonly Color ColDarkText      = new Color(0.07f, 0.07f, 0.09f, 1f);
 
         public static DealershipUIReferences Build(
             DealershipTextureFactory tex,
@@ -111,25 +113,20 @@ namespace AtelierClothingClient.DealershipSystem.UI
 
         private static void BuildPromptBanner(Transform root, DealershipUIReferences refs, DealershipTextureFactory tex, object font)
         {
-            RectTransform card = CreateGlassCard("DealershipPrompt", root, tex, ColGlassDark, new Color(0.95f, 0.74f, 0.24f, 0.45f));
+            RectTransform card = CreateGlassCard("DealershipPrompt", root, tex, ColCharcoalPanel, new Color(1.00f, 0.48f, 0.76f, 0.50f));
             card.anchorMin = new Vector2(0.5f, 0f);
             card.anchorMax = new Vector2(0.5f, 0f);
             card.pivot = new Vector2(0.5f, 0.5f);
             card.anchoredPosition = new Vector2(0f, 120f);
-            card.sizeDelta = new Vector2(460f, 66f);
+            card.sizeDelta = new Vector2(400f, 62f);
             refs.PromptBanner = card.gameObject;
 
-            RectTransform keyBadge = CreateRoundedBox("KeyBadge", card, tex, ColGold);
-            SetRect(keyBadge, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(32f, 0f), new Vector2(36f, 36f));
-            Text keyTxt = CreateText("Txt_Key", keyBadge, font, "F", 16, DealerFontStyle.Bold, DealerTextAnchor.MiddleCenter, new Color(0.05f, 0.06f, 0.09f));
-            Stretch(keyTxt.rectTransform);
-
-            Text title = CreateText("Txt_PromptTitle", card, font, "Araç Adı", 15, DealerFontStyle.Bold, DealerTextAnchor.MiddleLeft, Color.white);
-            SetRect(title.rectTransform, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(26f, 11f), new Vector2(-78f, 24f));
+            Text title = CreateText("Txt_PromptTitle", card, font, "Araç Adı", 15, DealerFontStyle.Bold, DealerTextAnchor.MiddleCenter, Color.white);
+            SetRect(title.rectTransform, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0f, 11f), new Vector2(-32f, 24f));
             refs.TxtPromptTitle = title;
 
-            Text sub = CreateText("Txt_PromptSub", card, font, "ETHERIAL GALERİ  •  İncele, dene veya satın al [F]", 11, DealerFontStyle.Bold, DealerTextAnchor.MiddleLeft, ColMuted);
-            SetRect(sub.rectTransform, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(26f, -11f), new Vector2(-78f, 20f));
+            Text sub = CreateText("Txt_PromptSub", card, font, "ETHERIAL GALERİ  •  İncele, dene veya satın al [F]", 11, DealerFontStyle.Bold, DealerTextAnchor.MiddleCenter, ColMuted);
+            SetRect(sub.rectTransform, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0f, -11f), new Vector2(-32f, 20f));
             refs.TxtPromptSub = sub;
         }
 
@@ -145,65 +142,60 @@ namespace AtelierClothingClient.DealershipSystem.UI
             Action<bool> onPlateModeChanged,
             Action onPlateInputChanged)
         {
-            RectTransform panel = CreateGlassCard("DealershipInspectPanel", root, tex, ColGlassDark, new Color(0.95f, 0.74f, 0.24f, 0.28f));
+            RectTransform panel = CreateGlassCard("DealershipInspectPanel", root, tex, ColCharcoalPanel, ColBorderPanel);
             panel.anchorMin = new Vector2(1f, 0.5f);
             panel.anchorMax = new Vector2(1f, 0.5f);
             panel.pivot = new Vector2(1f, 0.5f);
             panel.anchoredPosition = new Vector2(-26f, 0f);
-            panel.sizeDelta = new Vector2(436f, 648f);
+            panel.sizeDelta = new Vector2(436f, 586f);
             refs.InspectPanel = panel.gameObject;
             refs.InspectPanelRt = panel;
 
-            // Üst Çift Renkli Lisans Şeridi (Altın + Camgöbeği)
-            GameObject topBarLeft = new GameObject("TopAccentGold", typeof(RectTransform), typeof(Image));
-            topBarLeft.transform.SetParent(panel, false);
-            SetRect(topBarLeft.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-98f, -2f), new Vector2(196f, 3f));
-            topBarLeft.GetComponent<Image>().color = ColGold;
-            topBarLeft.GetComponent<Image>().raycastTarget = false;
+            // Üst Pembe İmza Çizgisi
+            GameObject topBar = new GameObject("TopAccentPink", typeof(RectTransform), typeof(Image));
+            topBar.transform.SetParent(panel, false);
+            SetRect(topBar.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -2f), new Vector2(396f, 2f));
+            topBar.GetComponent<Image>().color = ColPink;
+            topBar.GetComponent<Image>().raycastTarget = false;
 
-            GameObject topBarRight = new GameObject("TopAccentCyan", typeof(RectTransform), typeof(Image));
-            topBarRight.transform.SetParent(panel, false);
-            SetRect(topBarRight.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(98f, -2f), new Vector2(196f, 3f));
-            topBarRight.GetComponent<Image>().color = ColCyan;
-            topBarRight.GetComponent<Image>().raycastTarget = false;
+            // Header: ETHERIAL MOTORS + Kapat
+            Text ethBrand = CreateText("Txt_EthBrand", panel, font, "ETHERIAL", 15, DealerFontStyle.Bold, DealerTextAnchor.MiddleLeft, Color.white);
+            SetRect(ethBrand.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(64f, -28f), new Vector2(84f, 24f));
 
-            // ETHERIAL Lisans Rozeti & Bakiye Satırı
-            RectTransform ethBadge = CreateGlassCard("Badge_Etherial", panel, tex, new Color(0.95f, 0.74f, 0.24f, 0.16f), new Color(0.95f, 0.74f, 0.24f, 0.65f));
-            SetRect(ethBadge, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(68f, -28f), new Vector2(92f, 24f));
-            Text ethTxt = CreateText("Txt_Eth", ethBadge, font, "ETHERIAL", 11, DealerFontStyle.Bold, DealerTextAnchor.MiddleCenter, ColGold);
-            Stretch(ethTxt.rectTransform);
+            Text ethMotors = CreateText("Txt_EthMotors", panel, font, "MOTORS", 15, DealerFontStyle.Bold, DealerTextAnchor.MiddleLeft, ColPink);
+            SetRect(ethMotors.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(146f, -28f), new Vector2(88f, 24f));
 
-            Text licLbl = CreateText("Txt_Licensed", panel, font, "LİSANSLI GALERİ", 10, DealerFontStyle.Bold, DealerTextAnchor.MiddleLeft, ColMuted);
-            SetRect(licLbl.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(174f, -28f), new Vector2(108f, 22f));
-
-            Text balTxt = CreateText("Txt_Bal", panel, font, "", 12, DealerFontStyle.Bold, DealerTextAnchor.MiddleRight, ColGold);
-            SetRect(balTxt.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-130f, -28f), new Vector2(148f, 24f));
-            refs.TxtBalance = balTxt;
-
-            Button closeBtn = CreateRoundedButton("Btn_Close", panel, tex, font, "✕", new Color(0.45f, 0.14f, 0.18f, 0.92f), 13);
-            SetRect(closeBtn.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-34f, -28f), new Vector2(30f, 26f));
+            Button closeBtn = CreateBadgeButton("Btn_Close", panel, tex, font, "✕", ColCharcoalBtn, Color.white, 12, ColBorderHair);
+            SetRect(closeBtn.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-36f, -28f), new Vector2(28f, 28f));
             closeBtn.onClick.AddListener(() => onClose?.Invoke());
 
-            // Araç Adı + Kategori Rozeti
+            // Ayırıcı Çizgi
+            GameObject div = new GameObject("HeaderDivider", typeof(RectTransform), typeof(Image));
+            div.transform.SetParent(panel, false);
+            SetRect(div.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -52f), new Vector2(392f, 1f));
+            div.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.09f);
+            div.GetComponent<Image>().raycastTarget = false;
+
+            // Araç Adı + Kategori Rozeti (keskin modern köşeli)
             Text vName = CreateText("Txt_VehName", panel, font, "Araç Adı", 20, DealerFontStyle.Bold, DealerTextAnchor.MiddleLeft, Color.white);
-            SetRect(vName.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(164f, -68f), new Vector2(284f, 34f));
+            SetRect(vName.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(162f, -74f), new Vector2(280f, 32f));
             refs.TxtVehicleName = vName;
 
-            RectTransform catBadge = CreateRoundedBox("Badge_Cat", panel, tex, new Color(0.14f, 0.72f, 0.92f, 0.22f));
-            SetRect(catBadge, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-68f, -68f), new Vector2(92f, 24f));
-            Text catTxt = CreateText("Txt_Cat", catBadge, font, "GALERİ", 10, DealerFontStyle.Bold, DealerTextAnchor.MiddleCenter, ColCyan);
+            RectTransform catBadge = CreateBadgeBox("Badge_Cat", panel, tex, new Color(1.00f, 0.48f, 0.76f, 0.15f), new Color(1.00f, 0.48f, 0.76f, 0.65f));
+            SetRect(catBadge, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-70f, -74f), new Vector2(96f, 24f));
+            Text catTxt = CreateText("Txt_Cat", catBadge, font, "GALERİ", 10, DealerFontStyle.Bold, DealerTextAnchor.MiddleCenter, ColPinkSoft);
             Stretch(catTxt.rectTransform);
             refs.TxtCategoryBadge = catTxt;
 
-            // 2x2 İstatistik Kartları
-            refs.TxtPriceValue = CreateStatBox(panel, tex, font, "TOPLAM FİYAT", "$0", new Vector2(-98f, -130f), ColGold, out refs.TxtPriceLabel);
-            refs.TxtSpeedValue = CreateStatBox(panel, tex, font, "MAKSİMUM HIZ", "0 km/h", new Vector2(98f, -130f), ColCyan, out _);
-            refs.TxtSeatsValue = CreateStatBox(panel, tex, font, "KOLTUK", "2 Kişilik", new Vector2(-98f, -204f), Color.white, out _);
-            refs.TxtFuelTrunkValue = CreateStatBox(panel, tex, font, "YAKIT & BAGAJ", "0 L • 0x0", new Vector2(98f, -204f), Color.white, out _);
+            // 2x2 İstatistik Kartları (daha dengeli ve sıkı hizalı)
+            refs.TxtPriceValue = CreateStatBox(panel, tex, font, "SATIŞ FİYATI", "$0", new Vector2(-101f, -123f), ColPink, out refs.TxtPriceLabel);
+            refs.TxtSpeedValue = CreateStatBox(panel, tex, font, "MAKSİMUM HIZ", "0 km/h", new Vector2(101f, -123f), ColMint, out _);
+            refs.TxtSeatsValue = CreateStatBox(panel, tex, font, "KOLTUK", "2 Kişilik", new Vector2(-101f, -185f), Color.white, out _);
+            refs.TxtFuelTrunkValue = CreateStatBox(panel, tex, font, "YAKIT & BAGAJ", "0 L • 0x0", new Vector2(101f, -185f), Color.white, out _);
 
             // Renk Seçimi Kartı
-            RectTransform colorBox = CreateGlassCard("ColorSection", panel, tex, ColGlassCard, ColBorderHair);
-            SetRect(colorBox, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -290f), new Vector2(390f, 82f));
+            RectTransform colorBox = CreateGlassCard("ColorSection", panel, tex, ColCharcoalCard, ColBorderHair);
+            SetRect(colorBox, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -263f), new Vector2(392f, 80f));
             refs.ColorSectionObj = colorBox.gameObject;
 
             Text colorLbl = CreateText("Txt_ColorLbl", colorBox, font, "RENK SEÇİMİ", 10, DealerFontStyle.Bold, DealerTextAnchor.UpperLeft, ColMuted);
@@ -218,19 +210,19 @@ namespace AtelierClothingClient.DealershipSystem.UI
                 float x = -154f + i * 44f;
                 GameObject sw = new GameObject($"Swatch_{i}", typeof(RectTransform), typeof(Image), typeof(Button));
                 sw.transform.SetParent(colorBox, false);
-                SetRect(sw.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(x, 26f), new Vector2(34f, 34f));
+                SetRect(sw.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(x, 25f), new Vector2(32f, 32f));
 
                 Image fill = sw.GetComponent<Image>();
-                fill.sprite = tex.RoundedFill;
-                fill.type = Image.Type.Sliced;
+                fill.sprite = tex.CircleFill;
+                fill.type = Image.Type.Simple;
                 fill.color = Color.white;
 
                 GameObject brd = new GameObject("SelBorder", typeof(RectTransform), typeof(Image));
                 brd.transform.SetParent(sw.transform, false);
                 Stretch(brd.GetComponent<RectTransform>(), -2f);
                 Image bImg = brd.GetComponent<Image>();
-                bImg.sprite = tex.RoundedBorder;
-                bImg.type = Image.Type.Sliced;
+                bImg.sprite = tex.CircleBorder;
+                bImg.type = Image.Type.Simple;
                 bImg.color = ColBorderHair;
                 bImg.raycastTarget = false;
 
@@ -249,22 +241,18 @@ namespace AtelierClothingClient.DealershipSystem.UI
 
             // Alt Bilgi & Butonlar
             Text info = CreateText("Txt_Hint", panel, font, "Test sürüşü 60 sn sürer, araç hasar almaz.\nSatın alımda araç dış teslimat alanına çıkarılır.", 10, DealerFontStyle.Normal, DealerTextAnchor.MiddleCenter, ColMuted);
-            SetRect(info.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 108f), new Vector2(390f, 32f));
+            SetRect(info.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 88f), new Vector2(392f, 30f));
 
-            Button btnTest = CreateRoundedButton("Btn_TestDrive", panel, tex, font, "DENE (60 SN)", ColCyan, 13);
-            SetRect(btnTest.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-98f, 62f), new Vector2(188f, 46f));
+            Button btnTest = CreateBadgeButton("Btn_TestDrive", panel, tex, font, "DENE (60 SN)", ColCharcoalBtn, Color.white, 12, ColBorderHair);
+            SetRect(btnTest.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-101f, 44f), new Vector2(190f, 44f));
             btnTest.onClick.AddListener(() => onTest?.Invoke());
 
-            Button btnBuy = CreateRoundedButton("Btn_Buy", panel, tex, font, "SATIN AL", ColGreen, 13);
-            SetRect(btnBuy.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(98f, 62f), new Vector2(188f, 46f));
+            Button btnBuy = CreateBadgeButton("Btn_Buy", panel, tex, font, "SATIN AL", ColPink, ColDarkText, 13, new Color(1f, 0.72f, 0.88f, 0.6f));
+            SetRect(btnBuy.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(101f, 44f), new Vector2(190f, 44f));
             btnBuy.onClick.AddListener(() => onBuy?.Invoke());
             refs.BtnBuy = btnBuy;
             refs.ImgBuyBg = btnBuy.GetComponent<Image>();
             refs.TxtBuyBtn = btnBuy.GetComponentInChildren<Text>();
-
-            // Etherial Lisans Alt İmza Şeridi
-            Text footer = CreateText("Txt_EtherialFooter", panel, font, "ETHERIAL ROLEPLAY  •  RESMİ LİSANSLI GALERİ", 10, DealerFontStyle.Bold, DealerTextAnchor.MiddleCenter, new Color(0.95f, 0.74f, 0.24f, 0.72f));
-            SetRect(footer.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 18f), new Vector2(390f, 18f));
         }
 
         private static void BuildPlateSection(
@@ -275,38 +263,38 @@ namespace AtelierClothingClient.DealershipSystem.UI
             Action<bool> onPlateModeChanged,
             Action onPlateInputChanged)
         {
-            RectTransform box = CreateGlassCard("PlateSection", panel, tex, ColGlassCard, ColBorderHair);
-            SetRect(box, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -420f), new Vector2(390f, 158f));
+            RectTransform box = CreateGlassCard("PlateSection", panel, tex, ColCharcoalCard, ColBorderHair);
+            SetRect(box, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -391f), new Vector2(392f, 156f));
             refs.PlateSectionObj = box.gameObject;
 
             Text lbl = CreateText("Txt_PlateLbl", box, font, "PLAKA TERCİHİ", 10, DealerFontStyle.Bold, DealerTextAnchor.MiddleLeft, ColMuted);
             SetRect(lbl.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(72f, -20f), new Vector2(116f, 20f));
 
-            Button btnAuto = CreateRoundedButton("Btn_PlateAuto", box, tex, font, "OTOMATİK", ColCyan, 10);
+            Button btnAuto = CreateBadgeButton("Btn_PlateAuto", box, tex, font, "OTOMATİK", ColPink, ColDarkText, 10, ColBorderHair);
             SetRect(btnAuto.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-150f, -20f), new Vector2(88f, 24f));
             btnAuto.onClick.AddListener(() => onPlateModeChanged?.Invoke(false));
             refs.BtnPlateAuto = btnAuto;
             refs.ImgPlateAutoBg = btnAuto.GetComponent<Image>();
             refs.TxtPlateAuto = btnAuto.GetComponentInChildren<Text>();
 
-            Button btnCustom = CreateRoundedButton("Btn_PlateCustom", box, tex, font, "ÖZEL PLAKA", new Color(0.14f, 0.18f, 0.26f, 1f), 10);
+            Button btnCustom = CreateBadgeButton("Btn_PlateCustom", box, tex, font, "ÖZEL PLAKA", ColCharcoalBtn, Color.white, 10, ColBorderHair);
             SetRect(btnCustom.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-56f, -20f), new Vector2(90f, 24f));
             btnCustom.onClick.AddListener(() => onPlateModeChanged?.Invoke(true));
             refs.BtnPlateCustom = btnCustom;
             refs.ImgPlateCustomBg = btnCustom.GetComponent<Image>();
             refs.TxtPlateCustom = btnCustom.GetComponentInChildren<Text>();
 
-            // Canlı Türk Plakası Önizlemesi
-            RectTransform plateCard = CreateGlassCard("PlatePreviewCard", box, tex, new Color(0.94f, 0.96f, 0.98f, 1f), new Color(0.08f, 0.10f, 0.14f, 1f));
-            SetRect(plateCard, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -58f), new Vector2(228f, 38f));
+            // Canlı TR Plaka Önizlemesi (keskin dikdörtgen köşeler)
+            RectTransform plateCard = CreateBadgeBox("PlatePreviewCard", box, tex, new Color(0.95f, 0.96f, 0.98f, 1f), new Color(0.08f, 0.09f, 0.12f, 1f));
+            SetRect(plateCard, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -57f), new Vector2(228f, 38f));
 
-            RectTransform trStrip = CreateRoundedBox("TR_Strip", plateCard, tex, new Color(0.06f, 0.30f, 0.64f, 1f));
-            SetRect(trStrip, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(15f, 0f), new Vector2(24f, 32f));
+            RectTransform trStrip = CreateBadgeBox("TR_Strip", plateCard, tex, new Color(0.06f, 0.30f, 0.64f, 1f));
+            SetRect(trStrip, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(22f, 32f));
             Text trTxt = CreateText("Txt_TR", trStrip, font, "TR", 9, DealerFontStyle.Bold, DealerTextAnchor.LowerCenter, Color.white);
             Stretch(trTxt.rectTransform, 3f);
 
-            Text previewTxt = CreateText("Txt_PlatePreview", plateCard, font, "34 ??? ???", 18, DealerFontStyle.Bold, DealerTextAnchor.MiddleCenter, new Color(0.07f, 0.09f, 0.13f, 1f));
-            SetRect(previewTxt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(12f, 0f), new Vector2(190f, 32f));
+            Text previewTxt = CreateText("Txt_PlatePreview", plateCard, font, "34 ??? ???", 18, DealerFontStyle.Bold, DealerTextAnchor.MiddleCenter, ColDarkText);
+            SetRect(previewTxt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(11f, 0f), new Vector2(190f, 32f));
             refs.TxtPlatePreview = previewTxt;
 
             // Otomatik Mod Yazısı
@@ -323,9 +311,9 @@ namespace AtelierClothingClient.DealershipSystem.UI
             SetRect(customObj.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 44f), new Vector2(366f, 34f));
             refs.CustomPlateInputsObj = customObj;
 
-            RectTransform fixedBox = CreateGlassCard("Box_FixedCity", customObj.transform, tex, new Color(0.045f, 0.06f, 0.09f, 0.95f), ColBorderHair);
+            RectTransform fixedBox = CreateBadgeBox("Box_FixedCity", customObj.transform, tex, ColCharcoalPanel, ColBorderHair);
             SetRect(fixedBox, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(26f, 0f), new Vector2(48f, 32f));
-            Text fixedCity = CreateText("Txt_CityCode", fixedBox, font, "34", 13, DealerFontStyle.Bold, DealerTextAnchor.MiddleCenter, ColGold);
+            Text fixedCity = CreateText("Txt_CityCode", fixedBox, font, "34", 13, DealerFontStyle.Bold, DealerTextAnchor.MiddleCenter, ColPink);
             Stretch(fixedCity.rectTransform);
             refs.TxtPlateCityFixed = fixedCity;
 
@@ -339,7 +327,7 @@ namespace AtelierClothingClient.DealershipSystem.UI
             inpDigits.onValueChanged.AddListener(_ => onPlateInputChanged?.Invoke());
             refs.InputPlateDigits = inpDigits;
 
-            Text feeInfo = CreateText("Txt_PlateFeeInfo", box, font, "", 11, DealerFontStyle.Bold, DealerTextAnchor.MiddleCenter, ColGold);
+            Text feeInfo = CreateText("Txt_PlateFeeInfo", box, font, "", 11, DealerFontStyle.Bold, DealerTextAnchor.MiddleCenter, ColPink);
             SetRect(feeInfo.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 13f), new Vector2(366f, 20f));
             refs.TxtPlateFeeInfo = feeInfo;
 
@@ -349,13 +337,17 @@ namespace AtelierClothingClient.DealershipSystem.UI
 
         private static InputField CreatePlateInput(string name, Transform parent, DealershipTextureFactory tex, object font, string placeholder, int charLimit, bool digitsOnly)
         {
-            RectTransform rt = CreateGlassCard(name, parent, tex, new Color(0.05f, 0.068f, 0.105f, 0.98f), new Color(0.14f, 0.72f, 0.92f, 0.35f));
+            RectTransform rt = CreateBadgeBox(name, parent, tex, new Color(0.065f, 0.068f, 0.082f, 0.98f), new Color(1.00f, 0.48f, 0.76f, 0.55f));
+            Image bgImg = rt.GetComponent<Image>();
+            bgImg.raycastTarget = true;
+
             InputField inp = rt.gameObject.AddComponent<InputField>();
+            inp.targetGraphic = bgImg;
             inp.navigation = new Navigation { mode = Navigation.Mode.None };
             inp.characterLimit = charLimit;
             if (digitsOnly) inp.contentType = InputField.ContentType.IntegerNumber;
 
-            Text ph = CreateText("Placeholder", rt, font, placeholder, 11, DealerFontStyle.Normal, DealerTextAnchor.MiddleCenter, new Color(0.55f, 0.62f, 0.72f, 0.75f));
+            Text ph = CreateText("Placeholder", rt, font, placeholder, 11, DealerFontStyle.Normal, DealerTextAnchor.MiddleCenter, new Color(0.54f, 0.56f, 0.63f, 0.75f));
             Stretch(ph.rectTransform, 6f);
 
             Text txt = CreateText("Text", rt, font, "", 13, DealerFontStyle.Bold, DealerTextAnchor.MiddleCenter, Color.white);
@@ -369,7 +361,7 @@ namespace AtelierClothingClient.DealershipSystem.UI
 
         private static void BuildCameraHintBar(Transform root, DealershipUIReferences refs, DealershipTextureFactory tex, object font)
         {
-            RectTransform bar = CreateGlassCard("CameraHintBar", root, tex, ColGlassDark, ColBorderHair);
+            RectTransform bar = CreateGlassCard("CameraHintBar", root, tex, ColCharcoalPanel, ColBorderHair);
             bar.anchorMin = new Vector2(0.5f, 0f);
             bar.anchorMax = new Vector2(0.5f, 0f);
             bar.pivot = new Vector2(0.5f, 0f);
@@ -383,21 +375,31 @@ namespace AtelierClothingClient.DealershipSystem.UI
 
         private static Text CreateStatBox(Transform parent, DealershipTextureFactory tex, object font, string label, string defaultVal, Vector2 centerPos, Color valColor, out Text labelRef)
         {
-            RectTransform box = CreateGlassCard("Stat_" + label, parent, tex, ColGlassCard, ColBorderHair);
-            SetRect(box, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), centerPos, new Vector2(188f, 66f));
+            RectTransform box = CreateGlassCard("Stat_" + label, parent, tex, ColCharcoalCard, ColBorderHair);
+            SetRect(box, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), centerPos, new Vector2(190f, 54f));
 
-            Text lbl = CreateText("Lbl", box, font, label, 10, DealerFontStyle.Bold, DealerTextAnchor.UpperLeft, ColMuted);
-            SetRect(lbl.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -15f), new Vector2(162f, 18f));
+            Text lbl = CreateText("Lbl", box, font, label, 10, DealerFontStyle.Bold, DealerTextAnchor.MiddleLeft, ColMuted);
+            RectTransform lrt = lbl.rectTransform;
+            lrt.anchorMin = new Vector2(0f, 1f);
+            lrt.anchorMax = new Vector2(0f, 1f);
+            lrt.pivot = new Vector2(0f, 1f);
+            lrt.anchoredPosition = new Vector2(14f, -8f);
+            lrt.sizeDelta = new Vector2(162f, 16f);
             labelRef = lbl;
 
-            Text val = CreateText("Val", box, font, defaultVal, 15, DealerFontStyle.Bold, DealerTextAnchor.LowerLeft, valColor);
-            SetRect(val.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(162f, 24f));
+            Text val = CreateText("Val", box, font, defaultVal, 15, DealerFontStyle.Bold, DealerTextAnchor.MiddleLeft, valColor);
+            RectTransform vrt = val.rectTransform;
+            vrt.anchorMin = new Vector2(0f, 1f);
+            vrt.anchorMax = new Vector2(0f, 1f);
+            vrt.pivot = new Vector2(0f, 1f);
+            vrt.anchoredPosition = new Vector2(14f, -25f);
+            vrt.sizeDelta = new Vector2(162f, 22f);
             return val;
         }
 
         private static void BuildTestDriveHud(Transform root, DealershipUIReferences refs, DealershipTextureFactory tex, object font, Action onFinish)
         {
-            RectTransform hud = CreateGlassCard("TestDriveHud", root, tex, ColGlassDark, new Color(0.95f, 0.74f, 0.24f, 0.55f));
+            RectTransform hud = CreateGlassCard("TestDriveHud", root, tex, ColCharcoalPanel, new Color(1.00f, 0.48f, 0.76f, 0.55f));
             hud.anchorMin = new Vector2(0.5f, 1f);
             hud.anchorMax = new Vector2(0.5f, 1f);
             hud.pivot = new Vector2(0.5f, 1f);
@@ -405,7 +407,7 @@ namespace AtelierClothingClient.DealershipSystem.UI
             hud.sizeDelta = new Vector2(476f, 68f);
             refs.TestHudPanel = hud.gameObject;
 
-            Text vName = CreateText("Txt_TestVeh", hud, font, "ETHERIAL TEST SÜRÜŞÜ", 11, DealerFontStyle.Bold, DealerTextAnchor.MiddleLeft, ColGold);
+            Text vName = CreateText("Txt_TestVeh", hud, font, "ETHERIAL TEST SÜRÜŞÜ", 11, DealerFontStyle.Bold, DealerTextAnchor.MiddleLeft, ColPink);
             SetRect(vName.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(130f, 13f), new Vector2(228f, 22f));
             refs.TxtTestVehicle = vName;
 
@@ -413,14 +415,14 @@ namespace AtelierClothingClient.DealershipSystem.UI
             SetRect(timer.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(130f, -12f), new Vector2(228f, 24f));
             refs.TxtTestTimer = timer;
 
-            Button btnFinish = CreateRoundedButton("Btn_FinishTest", hud, tex, font, "DENEMEYİ BİTİR  [F]", ColCrimson, 12);
-            SetRect(btnFinish.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-104f, 0f), new Vector2(176f, 40f));
+            Button btnFinish = CreateBadgeButton("Btn_FinishTest", hud, tex, font, "DENEMEYİ BİTİR  [F]", ColPink, ColDarkText, 12);
+            SetRect(btnFinish.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-104f, 0f), new Vector2(176f, 38f));
             btnFinish.onClick.AddListener(() => onFinish?.Invoke());
         }
 
         private static void BuildToastBanner(Transform root, DealershipUIReferences refs, DealershipTextureFactory tex, object font)
         {
-            RectTransform toast = CreateGlassCard("DealershipToast", root, tex, ColGlassDark, ColGreen);
+            RectTransform toast = CreateGlassCard("DealershipToast", root, tex, ColCharcoalPanel, ColMint);
             toast.anchorMin = new Vector2(0.5f, 1f);
             toast.anchorMax = new Vector2(0.5f, 1f);
             toast.pivot = new Vector2(0.5f, 1f);
@@ -436,15 +438,27 @@ namespace AtelierClothingClient.DealershipSystem.UI
             refs.TxtToast = txt;
         }
 
-        private static RectTransform CreateRoundedBox(string name, Transform parent, DealershipTextureFactory tex, Color color)
+        private static RectTransform CreateBadgeBox(string name, Transform parent, DealershipTextureFactory tex, Color fillColor, Color? borderColor = null)
         {
             GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
             go.transform.SetParent(parent, false);
             Image img = go.GetComponent<Image>();
-            img.sprite = tex.RoundedFill;
+            img.sprite = tex.BadgeFill;
             img.type = Image.Type.Sliced;
-            img.color = color;
+            img.color = fillColor;
             img.raycastTarget = false;
+
+            if (borderColor.HasValue)
+            {
+                GameObject border = new GameObject("Border", typeof(RectTransform), typeof(Image));
+                border.transform.SetParent(go.transform, false);
+                Stretch(border.GetComponent<RectTransform>());
+                Image bImg = border.GetComponent<Image>();
+                bImg.sprite = tex.BadgeBorder;
+                bImg.type = Image.Type.Sliced;
+                bImg.color = borderColor.Value;
+                bImg.raycastTarget = false;
+            }
             return go.GetComponent<RectTransform>();
         }
 
@@ -469,19 +483,31 @@ namespace AtelierClothingClient.DealershipSystem.UI
             return go.GetComponent<RectTransform>();
         }
 
-        private static Button CreateRoundedButton(string name, Transform parent, DealershipTextureFactory tex, object font, string label, Color bgColor, int fontSize)
+        private static Button CreateBadgeButton(string name, Transform parent, DealershipTextureFactory tex, object font, string label, Color bgColor, Color textColor, int fontSize, Color? borderColor = null)
         {
             GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(parent, false);
             Image img = go.GetComponent<Image>();
-            img.sprite = tex.RoundedFill;
+            img.sprite = tex.BadgeFill;
             img.type = Image.Type.Sliced;
             img.color = bgColor;
+
+            if (borderColor.HasValue)
+            {
+                GameObject border = new GameObject("Border", typeof(RectTransform), typeof(Image));
+                border.transform.SetParent(go.transform, false);
+                Stretch(border.GetComponent<RectTransform>());
+                Image bImg = border.GetComponent<Image>();
+                bImg.sprite = tex.BadgeBorder;
+                bImg.type = Image.Type.Sliced;
+                bImg.color = borderColor.Value;
+                bImg.raycastTarget = false;
+            }
 
             Button btn = go.GetComponent<Button>();
             btn.navigation = new Navigation { mode = Navigation.Mode.None };
 
-            Text t = CreateText("Text", go.transform, font, label, fontSize, DealerFontStyle.Bold, DealerTextAnchor.MiddleCenter, Color.white);
+            Text t = CreateText("Text", go.transform, font, label, fontSize, DealerFontStyle.Bold, DealerTextAnchor.MiddleCenter, textColor);
             Stretch(t.rectTransform);
             return btn;
         }
