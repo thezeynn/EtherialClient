@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using AtelierClothingClient.DealershipSystem.Core;
 using AtelierClothingClient.MapSystem.Roads;
 using AtelierClothingClient.MapSystem.UI;
 using SDG.Unturned;
@@ -9,7 +10,14 @@ namespace AtelierClothingClient.MapSystem.Core
 {
     public class MapClientController : MonoBehaviour
     {
+        public static MapClientController Instance { get; private set; }
         public static bool IsMapOpen { get; private set; }
+
+        public static void TryActivateExternalGps(Vector2 worldXZ, string title)
+        {
+            if (Instance == null) return;
+            Instance.ActivateGps(worldXZ, title, out _);
+        }
 
         private MapDataService _dataService;
         private RoadGraphBuilder _roadBuilder;
@@ -38,6 +46,7 @@ namespace AtelierClothingClient.MapSystem.Core
 
         private void Awake()
         {
+            Instance = this;
             MapReflectionHelper.EnsureInitialized();
 
             _texFactory = new MapTextureFactory();
@@ -55,6 +64,7 @@ namespace AtelierClothingClient.MapSystem.Core
 
         private void OnDestroy()
         {
+            if (Instance == this) Instance = null;
             if (_roadBuildRoutine != null) StopCoroutine(_roadBuildRoutine);
             SetMapOpen(false, restoreHudImmediately: false);
             _roadGuard?.Dispose();
@@ -91,6 +101,7 @@ namespace AtelierClothingClient.MapSystem.Core
 
             KeyCode mapKey = MapReflectionHelper.GetConfiguredMapKey();
             bool canInterceptKey = !AtelierShopClientController.IsShopSessionActive
+                                   && !DealershipClientController.IsMenuOpen
                                    && !MapReflectionHelper.IsChatting()
                                    && !MapReflectionHelper.IsUiInputFocused()
                                    && !MapReflectionHelper.IsPauseMenuOpen();
@@ -116,6 +127,7 @@ namespace AtelierClothingClient.MapSystem.Core
             else
             {
                 bool showMinimap = !AtelierShopClientController.IsShopSessionActive
+                                   && !DealershipClientController.IsMenuOpen
                                    && !MapReflectionHelper.IsVanillaDashboardActive()
                                    && !MapReflectionHelper.IsPauseMenuOpen();
                 _uiController.SetMinimapVisible(showMinimap);
@@ -123,7 +135,7 @@ namespace AtelierClothingClient.MapSystem.Core
 
             UpdateGpsTracking(localPlayer);
             _uiController.Tick(localPlayer, IsMapOpen, _hasActiveGps, _gpsTargetPos, _gpsTargetTitle, _cachedRoadDistance);
-            _roadGuard?.UpdateGuard(localPlayer, IsMapOpen || AtelierShopClientController.IsShopSessionActive || MapReflectionHelper.IsPauseMenuOpen());
+            _roadGuard?.UpdateGuard(localPlayer, IsMapOpen || AtelierShopClientController.IsShopSessionActive || DealershipClientController.IsMenuOpen || MapReflectionHelper.IsPauseMenuOpen());
         }
 
         private void LateUpdate()
@@ -142,7 +154,7 @@ namespace AtelierClothingClient.MapSystem.Core
             if (Time.unscaledTime <= _suppressPauseMenuUntil && MapReflectionHelper.IsPauseMenuOpen())
             {
                 MapReflectionHelper.ClosePauseMenu();
-                if (!IsMapOpen && !AtelierShopClientController.IsShopSessionActive && !MapReflectionHelper.IsChatting())
+                if (!IsMapOpen && !AtelierShopClientController.IsShopSessionActive && !DealershipClientController.IsMenuOpen && !MapReflectionHelper.IsChatting())
                     MapReflectionHelper.SetGameCursorShown(false);
             }
 
@@ -152,7 +164,7 @@ namespace AtelierClothingClient.MapSystem.Core
             }
             else if (Player.LocalPlayer != null)
             {
-                _roadGuard?.UpdateGuard(Player.LocalPlayer, AtelierShopClientController.IsShopSessionActive || MapReflectionHelper.IsPauseMenuOpen());
+                _roadGuard?.UpdateGuard(Player.LocalPlayer, AtelierShopClientController.IsShopSessionActive || DealershipClientController.IsMenuOpen || MapReflectionHelper.IsPauseMenuOpen());
             }
         }
 
@@ -257,7 +269,7 @@ namespace AtelierClothingClient.MapSystem.Core
                 if (Player.LocalPlayer != null)
                     MapReflectionHelper.SetLocalMapModalFlags(Player.LocalPlayer, false);
 
-                if (restoreHudImmediately && !AtelierShopClientController.IsShopSessionActive)
+                if (restoreHudImmediately && !AtelierShopClientController.IsShopSessionActive && !DealershipClientController.IsMenuOpen)
                 {
                     MapReflectionHelper.EnsureLifeUiOpen();
                     if (!MapReflectionHelper.IsVanillaDashboardActive() && !MapReflectionHelper.IsPauseMenuOpen() && !MapReflectionHelper.IsChatting())

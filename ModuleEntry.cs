@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using AtelierClothingClient.DealershipSystem.Core;
 using AtelierClothingClient.MapSystem.Core;
 using SDG.Framework.Modules;
 using SDG.Unturned;
@@ -48,7 +49,8 @@ namespace AtelierClothingClient
             UnityEngine.Object.DontDestroyOnLoad(controllerObj);
             controllerObj.AddComponent<AtelierShopClientController>();
             controllerObj.AddComponent<MapClientController>();
-            LogDebug("AtelierShopClientController ve MapClientController baslatildi.");
+            controllerObj.AddComponent<DealershipClientController>();
+            LogDebug("AtelierShopClientController, MapClientController ve DealershipClientController baslatildi.");
         }
 
         public void shutdown()

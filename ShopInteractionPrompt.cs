@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
+using AtelierClothingClient.DealershipSystem.Core;
 using SDG.Unturned;
 using UnityEngine;
 using UnityEngine.UI;
@@ -100,7 +101,6 @@ namespace AtelierClothingClient
                     }
                     else
                     {
-                        // Oyuncu haritaya doğduktan 1.5s sonra köprü hâlâ yoksa sunucudan sessizce iste
                         if (nextMarkerSyncRequestAt <= 0f)
                             nextMarkerSyncRequestAt = Time.unscaledTime + 1.5f;
 
@@ -187,12 +187,14 @@ namespace AtelierClothingClient
 
         private void UpdateInteractionPrompt(Player localPlayer)
         {
-            if (AtelierClothingClient.MapSystem.Core.MapClientController.IsMapOpen)
+            if (AtelierClothingClient.MapSystem.Core.MapClientController.IsMapOpen ||
+                DealershipClientController.IsMenuOpen ||
+                DealershipClientController.IsTesting)
             {
-            isInsideMarkerZone = false;
-            isAimingMannequin = false;
-            SetPromptBannerState(false, null);
-            return;
+                isInsideMarkerZone = false;
+                isAimingMannequin = false;
+                SetPromptBannerState(false, null);
+                return;
             }
 
             if (localPlayer.life == null || localPlayer.life.isDead || localPlayer.movement?.getVehicle() != null)
@@ -293,7 +295,6 @@ namespace AtelierClothingClient
                 localMannequinPromptObj = UnityEngine.Object.Instantiate(prefab);
                 UnityEngine.Object.DontDestroyOnLoad(localMannequinPromptObj);
 
-                // Sunucu köprüsüyle isim çakışmasın diye kopyadaki Bridge_Markers'ı kaldır
                 Transform localMb = localMannequinPromptObj.transform.Find("Canvas/Bridge_Markers");
                 if (localMb != null) UnityEngine.Object.Destroy(localMb.gameObject);
 
