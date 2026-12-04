@@ -11,6 +11,8 @@ namespace AtelierClothingClient.DealershipSystem.Core
     public class DealershipDataService
     {
         public readonly Dictionary<uint, ShowroomVehicleDto> VehiclesByInstance = new Dictionary<uint, ShowroomVehicleDto>();
+        public readonly HashSet<uint> MyOwnedVehicleIds = new HashSet<uint>();
+        public readonly Dictionary<uint, PlayerSaleListingDto> ForSaleByInstance = new Dictionary<uint, PlayerSaleListingDto>();
 
         public bool IsInDealershipZone { get; private set; }
         public string ZoneName { get; private set; } = "Oto Galeri";
@@ -23,6 +25,7 @@ namespace AtelierClothingClient.DealershipSystem.Core
         public decimal CustomPlatePrice3Digit { get; private set; } = 15000m;
         public decimal CustomPlatePrice2Digit { get; private set; } = 25000m;
         public string CityPlateCode { get; private set; } = "34";
+        public bool CloseAtNight { get; private set; } = true;
         public bool HasBridgeConnected => _bridgeS2C != null;
 
         private Text _bridgeS2C;
@@ -38,6 +41,7 @@ namespace AtelierClothingClient.DealershipSystem.Core
 
         public event System.Action OnVehiclesUpdated;
         public event System.Action OnBalanceUpdated;
+        public event System.Action OnListingsUpdated;
         public event System.Action<uint, string, int> OnTestStarted;
         public event System.Action<int> OnTestTick;
         public event System.Action<string> OnTestEnded;
@@ -47,6 +51,8 @@ namespace AtelierClothingClient.DealershipSystem.Core
         public void Reset()
         {
             VehiclesByInstance.Clear();
+            MyOwnedVehicleIds.Clear();
+            ForSaleByInstance.Clear();
             IsInDealershipZone = false;
             HasServerBalance = false;
             LicensePlateItemId = 9995;
@@ -54,6 +60,7 @@ namespace AtelierClothingClient.DealershipSystem.Core
             CustomPlatePrice3Digit = 15000m;
             CustomPlatePrice2Digit = 25000m;
             CityPlateCode = "34";
+            CloseAtNight = true;
             _bridgeS2C = null;
             _bridgeC2S = null;
             _queue.Clear();
@@ -190,6 +197,8 @@ namespace AtelierClothingClient.DealershipSystem.Core
                         string code = DecodeB64(p[9]);
                         if (!string.IsNullOrWhiteSpace(code)) CityPlateCode = code;
                     }
+                    if (p.Length >= 11)
+                        CloseAtNight = p[10] == "1";
                     OnBalanceUpdated?.Invoke();
                 }
             }
@@ -232,6 +241,38 @@ namespace AtelierClothingClient.DealershipSystem.Core
                     _chunksReceived = 0;
                     ParseVehiclesPayload(DecodeB64(joined));
                 }
+            }
+            else if (body.StartsWith("MY_VEHICLES|"))
+            {
+                MyOwnedVehicleIds.Clear();
+                string listStr = body.Substring(12);
+                string[] ids = listStr.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+                for (int i = 0; i < ids.Length; i++)
+                {
+                    if (uint.TryParse(ids[i], out uint id))
+                        MyOwnedVehicleIds.Add(id);
+                }
+                OnListingsUpdated?.Invoke();
+            }
+            else if (body.StartsWith("FOR_SALE|"))
+            {
+                ForSaleByInstance.Clear();
+                string data = body.Substring(9);
+                string[] lines = data.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    string[] f = lines[i].Split(';');
+                    if (f.Length < 4 || !uint.TryParse(f[0], out uint id)) continue;
+                    decimal.TryParse(f[1], NumberStyles.Float, CultureInfo.InvariantCulture, out decimal price);
+                    ForSaleByInstance[id] = new PlayerSaleListingDto
+                    {
+                        InstanceId = id,
+                        Price = price,
+                        SellerName = DecodeB64(f[2]),
+                        LicensePlate = DecodeB64(f[3])
+                    };
+                }
+                OnListingsUpdated?.Invoke();
             }
             else if (body.StartsWith("TEST_START|"))
             {

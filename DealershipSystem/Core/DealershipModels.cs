@@ -20,6 +20,14 @@ namespace AtelierClothingClient.DealershipSystem.Core
         public bool IsReset;
     }
 
+    public class PlayerSaleListingDto
+    {
+        public uint InstanceId;
+        public decimal Price;
+        public string SellerName;
+        public string LicensePlate;
+    }
+
     public class ShowroomVehicleDto
     {
         public uint InstanceId;
@@ -36,5 +44,11 @@ namespace AtelierClothingClient.DealershipSystem.Core
         public Vector3 Position;
         public InteractableVehicle LiveVehicle;
         public readonly List<VehicleColorVariantDto> Variants = new List<VehicleColorVariantDto>();
+
+        public bool IsP2PMode;
+        public bool IsP2PSellerOwned;
+        public bool IsP2PListed;
+        public string P2PSellerName;
+        public string P2PLicensePlate;
     }
 }

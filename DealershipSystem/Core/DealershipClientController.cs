@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using AtelierClothingClient.DealershipSystem.UI;
 using AtelierClothingClient.MapSystem.Core;
 using SDG.Unturned;
@@ -29,8 +30,6 @@ namespace AtelierClothingClient.DealershipSystem.Core
         private Transform _savedCamTr;
         private Vector3 _savedCamLocalPos;
         private Quaternion _savedCamLocalRot;
-        private bool _wasFirstActive;
-        private bool _wasThirdActive;
 
         private Vector3 _orbitFocusPoint;
         private float _targetOrbitYaw = 35f;
@@ -51,7 +50,7 @@ namespace AtelierClothingClient.DealershipSystem.Core
         private float _localTestEndsAt;
         private int _lastShownSec = -1;
 
-        // Teslimat Parlayan Halka İşareti (Paylaşılan tekil mesh)
+        // Teslimat Parlayan Halka İşareti
         private GameObject _deliveryMarkerObj;
         private Material _deliveryMarkerMat;
         private Mesh _sharedCubeMesh;
@@ -61,6 +60,7 @@ namespace AtelierClothingClient.DealershipSystem.Core
         private float _nextScanAt;
         private float _nextPlateSweepAt;
         private float _nextActionCmdAt;
+        private bool _lastMenuNightClosed;
 
         private void Awake()
         {
@@ -71,6 +71,7 @@ namespace AtelierClothingClient.DealershipSystem.Core
 
             _dataService.OnVehiclesUpdated += HandleVehiclesUpdated;
             _dataService.OnBalanceUpdated += HandleBalanceUpdated;
+            _dataService.OnListingsUpdated += HandleListingsUpdated;
             _dataService.OnTestStarted += HandleServerTestStarted;
             _dataService.OnTestTick += HandleServerTestTick;
             _dataService.OnTestEnded += HandleServerTestEnded;
@@ -212,6 +213,17 @@ namespace AtelierClothingClient.DealershipSystem.Core
                 DealershipReflectionHelper.SetModalFlags(lp, true);
                 DealershipReflectionHelper.SetGameCursorShown(true);
                 DealershipReflectionHelper.SetPlayerLookAngles(lp.look, _savedYaw, 90f);
+
+                if (_activeMenuVehicle != null && !_activeMenuVehicle.IsP2PMode)
+                {
+                    bool closedNow = _dataService.CloseAtNight && DealershipReflectionHelper.IsNighttime();
+                    if (closedNow != _lastMenuNightClosed)
+                    {
+                        _lastMenuNightClosed = closedNow;
+                        _uiController.ShowInspectPanel(_activeMenuVehicle, _activeSwatches, _selectedSwatchIdx);
+                    }
+                }
+
                 UpdateCameraInput(lp);
                 return;
             }
@@ -222,26 +234,27 @@ namespace AtelierClothingClient.DealershipSystem.Core
                 return;
             }
 
-            // Bridge bağlıysa ve oyuncu galeri bölgesi dışındaysa gereksiz raycast atma
-            if (_dataService.HasBridgeConnected && !_dataService.IsInDealershipZone)
-            {
-                _focusedVehicle = null;
-                _uiController.SetPromptVisible(false, null);
-                return;
-            }
-
             if (Time.unscaledTime >= _nextScanAt)
             {
                 _nextScanAt = Time.unscaledTime + 0.12f;
-                _focusedVehicle = FindTargetShowroomVehicle(lp);
+
+                ShowroomVehicleDto target = null;
+                if (!_dataService.HasBridgeConnected || _dataService.IsInDealershipZone)
+                    target = FindTargetShowroomVehicle(lp);
+
+                if (target == null)
+                    target = FindTargetP2PVehicle(lp);
+
+                _focusedVehicle = target;
                 _uiController.SetPromptVisible(_focusedVehicle != null, _focusedVehicle);
             }
 
-            if (_focusedVehicle != null &&
-                Time.unscaledTime >= _nextActionCmdAt &&
-                DealershipReflectionHelper.GetKeyDown(KeyCode.F))
+            if (_focusedVehicle != null && Time.unscaledTime >= _nextActionCmdAt)
             {
-                OpenInspectMenu(_focusedVehicle);
+                if (!_focusedVehicle.IsP2PMode && DealershipReflectionHelper.GetKeyDown(KeyCode.F))
+                    OpenInspectMenu(_focusedVehicle);
+                else if (_focusedVehicle.IsP2PMode && DealershipReflectionHelper.GetKeyDown(KeyCode.K))
+                    OpenInspectMenu(_focusedVehicle);
             }
         }
 
@@ -409,6 +422,97 @@ namespace AtelierClothingClient.DealershipSystem.Core
             return best;
         }
 
+        private ShowroomVehicleDto FindTargetP2PVehicle(Player lp)
+        {
+            if (_dataService.MyOwnedVehicleIds.Count == 0 && _dataService.ForSaleByInstance.Count == 0)
+                return null;
+
+            InteractableVehicle aimed = DealershipReflectionHelper.RaycastAimedVehicle(lp, 7.5f);
+            if (aimed != null)
+            {
+                ShowroomVehicleDto dto = TryBuildP2PDto(aimed);
+                if (dto != null) return dto;
+            }
+
+            Vector3 pPos = lp.transform.position;
+            InteractableVehicle bestVeh = null;
+            float bestSq = 4.0f * 4.0f;
+
+            List<InteractableVehicle> list = VehicleManager.vehicles;
+            if (list != null)
+            {
+                for (int i = 0; i < list.Count; i++)
+                {
+                    InteractableVehicle v = list[i];
+                    if (v == null || v.isDead || v.isExploded) continue;
+                    if (!_dataService.MyOwnedVehicleIds.Contains(v.instanceID) && !_dataService.ForSaleByInstance.ContainsKey(v.instanceID))
+                        continue;
+
+                    float sq = (v.transform.position - pPos).sqrMagnitude;
+                    if (sq < bestSq)
+                    {
+                        bestSq = sq;
+                        bestVeh = v;
+                    }
+                }
+            }
+
+            return bestVeh != null ? TryBuildP2PDto(bestVeh) : null;
+        }
+
+        private ShowroomVehicleDto TryBuildP2PDto(InteractableVehicle v)
+        {
+            if (v == null || v.isDead || v.isExploded) return null;
+            bool isMine = _dataService.MyOwnedVehicleIds.Contains(v.instanceID);
+            bool isListed = _dataService.ForSaleByInstance.TryGetValue(v.instanceID, out PlayerSaleListingDto listing);
+            if (!isMine && !isListed) return null;
+
+            DealershipReflectionHelper.ReadVehicleAssetMetrics(v.asset, out float spd, out ushort fuel, out byte tx, out byte ty);
+            string plate = isListed && !string.IsNullOrWhiteSpace(listing.LicensePlate)
+                ? listing.LicensePlate
+                : ReadVehiclePlateText(v);
+
+            return new ShowroomVehicleDto
+            {
+                InstanceId = v.instanceID,
+                VehicleId = v.asset != null ? v.asset.id : (ushort)0,
+                Name = v.asset != null ? v.asset.vehicleName : $"Araç #{v.instanceID}",
+                Category = isMine ? "ARACIM" : "2. EL SATILIK",
+                Price = isListed ? listing.Price : 0m,
+                HasServerPrice = isListed,
+                MaxSpeedKmh = spd,
+                FuelMax = fuel,
+                SeatCount = v.passengers != null ? (byte)v.passengers.Length : (byte)1,
+                TrunkCols = tx,
+                TrunkRows = ty,
+                Position = v.transform.position,
+                LiveVehicle = v,
+                IsP2PMode = true,
+                IsP2PSellerOwned = isMine,
+                IsP2PListed = isListed,
+                P2PSellerName = isListed ? listing.SellerName : "",
+                P2PLicensePlate = plate
+            };
+        }
+
+        private string ReadVehiclePlateText(InteractableVehicle v)
+        {
+            try
+            {
+                InteractableSign[] signs = v.GetComponentsInChildren<InteractableSign>(true);
+                if (signs != null)
+                {
+                    for (int i = 0; i < signs.Length; i++)
+                    {
+                        if (signs[i] != null && !string.IsNullOrWhiteSpace(signs[i].text))
+                            return signs[i].text.Trim();
+                    }
+                }
+            }
+            catch { }
+            return "TESCİLLİ";
+        }
+
         private static InteractableVehicle FindLiveVehicleByInstance(uint instId)
         {
             List<InteractableVehicle> list = VehicleManager.vehicles;
@@ -461,7 +565,8 @@ namespace AtelierClothingClient.DealershipSystem.Core
                 dto.LiveVehicle = FindLiveVehicleByInstance(dto.InstanceId);
 
             _activeMenuVehicle = dto;
-            BuildSwatchesForVehicle(dto);
+            if (dto.IsP2PMode) _activeSwatches.Clear();
+            else BuildSwatchesForVehicle(dto);
             _selectedSwatchIdx = 0;
 
             if (!IsMenuOpen)
@@ -500,13 +605,17 @@ namespace AtelierClothingClient.DealershipSystem.Core
                 _targetOrbitPitch = 16f;
                 _currentOrbitPitch = 16f;
 
-                DealershipReflectionHelper.SnapshotPaintMaterials(dto.LiveVehicle, _paintSnapshot);
+                if (!dto.IsP2PMode)
+                    DealershipReflectionHelper.SnapshotPaintMaterials(dto.LiveVehicle, _paintSnapshot);
+                else
+                    _paintSnapshot.Clear();
             }
             else
             {
                 _orbitFocusPoint = dto.Position + Vector3.up * 1.0f;
             }
 
+            _lastMenuNightClosed = _dataService.CloseAtNight && DealershipReflectionHelper.IsNighttime();
             _uiController.EnsureBuilt();
             _uiController.ResetCustomPlateSelection();
             _uiController.SetPromptVisible(false, null);
@@ -631,7 +740,13 @@ namespace AtelierClothingClient.DealershipSystem.Core
 
         public void RequestTestDrive()
         {
-            if (_activeMenuVehicle == null) return;
+            if (_activeMenuVehicle == null || _activeMenuVehicle.IsP2PMode) return;
+            if (_dataService.CloseAtNight && DealershipReflectionHelper.IsNighttime())
+            {
+                _uiController.ShowToast(true, "Galeri akşam saatlerinde kapalıdır! Sabah tekrar bekleriz.");
+                return;
+            }
+
             uint id = _activeMenuVehicle.InstanceId;
             _testingVehicleName = _activeMenuVehicle.Name;
             GetSelectedColorPayload(out string hex, out ushort varId);
@@ -648,6 +763,21 @@ namespace AtelierClothingClient.DealershipSystem.Core
         public void RequestBuyVehicle()
         {
             if (_activeMenuVehicle == null) return;
+
+            if (_activeMenuVehicle.IsP2PMode)
+            {
+                uint p2pId = _activeMenuVehicle.InstanceId;
+                _nextActionCmdAt = Time.unscaledTime + 0.60f;
+                CloseInspectMenu(restoreCursor: true);
+                _dataService.SendToServer($"BUY_P2P|{p2pId}");
+                return;
+            }
+
+            if (_dataService.CloseAtNight && DealershipReflectionHelper.IsNighttime())
+            {
+                _uiController.ShowToast(true, "Galeri akşam saatlerinde kapalıdır! Sabah tekrar bekleriz.");
+                return;
+            }
 
             if (!_uiController.TryGetCustomPlateSelection(out bool useCustomPlate, out string plateToken, out string plateErr))
             {
@@ -674,6 +804,31 @@ namespace AtelierClothingClient.DealershipSystem.Core
             }
         }
 
+        public void RequestListP2PVehicle(string rawPrice)
+        {
+            if (_activeMenuVehicle == null || !_activeMenuVehicle.IsP2PMode) return;
+            string clean = (rawPrice ?? "").Trim().Replace(",", "").Replace(".", "");
+            if (!decimal.TryParse(clean, NumberStyles.Float, CultureInfo.InvariantCulture, out decimal price) || price <= 0m)
+            {
+                _uiController.ShowToast(true, "Geçerli bir satış fiyatı girin!");
+                return;
+            }
+
+            uint id = _activeMenuVehicle.InstanceId;
+            _nextActionCmdAt = Time.unscaledTime + 0.60f;
+            CloseInspectMenu(restoreCursor: true);
+            _dataService.SendToServer($"LIST_SALE|{id}|{price.ToString(CultureInfo.InvariantCulture)}");
+        }
+
+        public void RequestCancelP2PSale()
+        {
+            if (_activeMenuVehicle == null || !_activeMenuVehicle.IsP2PMode) return;
+            uint id = _activeMenuVehicle.InstanceId;
+            _nextActionCmdAt = Time.unscaledTime + 0.60f;
+            CloseInspectMenu(restoreCursor: true);
+            _dataService.SendToServer($"CANCEL_SALE|{id}");
+        }
+
         private void GetSelectedColorPayload(out string hex, out ushort variantId)
         {
             hex = "-";
@@ -695,7 +850,7 @@ namespace AtelierClothingClient.DealershipSystem.Core
 
         private void HandleVehiclesUpdated()
         {
-            if (IsMenuOpen && _activeMenuVehicle != null &&
+            if (IsMenuOpen && _activeMenuVehicle != null && !_activeMenuVehicle.IsP2PMode &&
                 _dataService.VehiclesByInstance.TryGetValue(_activeMenuVehicle.InstanceId, out ShowroomVehicleDto updated))
             {
                 updated.LiveVehicle = _activeMenuVehicle.LiveVehicle;
@@ -704,6 +859,22 @@ namespace AtelierClothingClient.DealershipSystem.Core
                 _selectedSwatchIdx = Mathf.Clamp(_selectedSwatchIdx, 0, Mathf.Max(0, _activeSwatches.Count - 1));
                 _uiController.ShowInspectPanel(updated, _activeSwatches, _selectedSwatchIdx);
             }
+        }
+
+        private void HandleListingsUpdated()
+        {
+            if (!IsMenuOpen || _activeMenuVehicle == null || !_activeMenuVehicle.IsP2PMode) return;
+
+            InteractableVehicle live = _activeMenuVehicle.LiveVehicle ?? FindLiveVehicleByInstance(_activeMenuVehicle.InstanceId);
+            ShowroomVehicleDto refreshed = live != null ? TryBuildP2PDto(live) : null;
+            if (refreshed == null)
+            {
+                CloseInspectMenu(restoreCursor: true);
+                return;
+            }
+
+            _activeMenuVehicle = refreshed;
+            _uiController.ShowInspectPanel(refreshed, _activeSwatches, 0);
         }
 
         private void HandleBalanceUpdated()

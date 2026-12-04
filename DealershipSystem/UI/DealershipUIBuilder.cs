@@ -17,6 +17,7 @@ namespace AtelierClothingClient.DealershipSystem.UI
         public RectTransform InspectPanelRt;
         public GameObject CameraHintBar;
 
+        public Text TxtBrandRight;
         public Text TxtCategoryBadge;
         public Text TxtVehicleName;
         public Text TxtBalance;
@@ -47,7 +48,24 @@ namespace AtelierClothingClient.DealershipSystem.UI
         public InputField InputPlateDigits;
         public Text TxtPlateFeeInfo;
 
+        public GameObject P2PSectionObj;
+        public RectTransform P2PSectionRt;
+        public Text TxtP2PHeader;
+        public Text TxtP2PPlate;
+        public Text TxtP2PInfo;
+        public GameObject P2PSellerControlsObj;
+        public InputField InputP2PPrice;
+        public Button BtnP2PList;
+        public Text TxtP2PListBtn;
+        public Button BtnP2PCancel;
+
+        public Button BtnTest;
+        public Image ImgTestBg;
+        public Text TxtTestBtn;
+        public Text TxtHint;
+
         public Button BtnBuy;
+        public RectTransform BtnBuyRt;
         public Image ImgBuyBg;
         public Text TxtBuyBtn;
 
@@ -82,7 +100,10 @@ namespace AtelierClothingClient.DealershipSystem.UI
             Action onFinishTestClicked,
             Action<int> onSwatchClicked,
             Action<bool> onPlateModeChanged,
-            Action onPlateInputChanged)
+            Action onPlateInputChanged,
+            Action<string> onP2PListClicked,
+            Action onP2PCancelClicked,
+            Action onP2PPriceChanged)
         {
             tex.EnsureBuilt();
             DealershipUIReferences refs = new DealershipUIReferences();
@@ -98,7 +119,7 @@ namespace AtelierClothingClient.DealershipSystem.UI
             scaler.matchWidthOrHeight = 0.5f;
 
             BuildPromptBanner(root.transform, refs, tex, font);
-            BuildInspectPanel(root.transform, refs, tex, font, onCloseMenu, onTestDriveClicked, onBuyClicked, onSwatchClicked, onPlateModeChanged, onPlateInputChanged);
+            BuildInspectPanel(root.transform, refs, tex, font, onCloseMenu, onTestDriveClicked, onBuyClicked, onSwatchClicked, onPlateModeChanged, onPlateInputChanged, onP2PListClicked, onP2PCancelClicked, onP2PPriceChanged);
             BuildCameraHintBar(root.transform, refs, tex, font);
             BuildTestDriveHud(root.transform, refs, tex, font, onFinishTestClicked);
             BuildToastBanner(root.transform, refs, tex, font);
@@ -140,7 +161,10 @@ namespace AtelierClothingClient.DealershipSystem.UI
             Action onBuy,
             Action<int> onSwatchClicked,
             Action<bool> onPlateModeChanged,
-            Action onPlateInputChanged)
+            Action onPlateInputChanged,
+            Action<string> onP2PListClicked,
+            Action onP2PCancelClicked,
+            Action onP2PPriceChanged)
         {
             RectTransform panel = CreateGlassCard("DealershipInspectPanel", root, tex, ColCharcoalPanel, ColBorderPanel);
             panel.anchorMin = new Vector2(1f, 0.5f);
@@ -151,32 +175,29 @@ namespace AtelierClothingClient.DealershipSystem.UI
             refs.InspectPanel = panel.gameObject;
             refs.InspectPanelRt = panel;
 
-            // Üst Pembe İmza Çizgisi
             GameObject topBar = new GameObject("TopAccentPink", typeof(RectTransform), typeof(Image));
             topBar.transform.SetParent(panel, false);
             SetRect(topBar.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -2f), new Vector2(396f, 2f));
             topBar.GetComponent<Image>().color = ColPink;
             topBar.GetComponent<Image>().raycastTarget = false;
 
-            // Header: ETHERIAL MOTORS + Kapat
             Text ethBrand = CreateText("Txt_EthBrand", panel, font, "ETHERIAL", 15, DealerFontStyle.Bold, DealerTextAnchor.MiddleLeft, Color.white);
             SetRect(ethBrand.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(64f, -28f), new Vector2(84f, 24f));
 
             Text ethMotors = CreateText("Txt_EthMotors", panel, font, "MOTORS", 15, DealerFontStyle.Bold, DealerTextAnchor.MiddleLeft, ColPink);
-            SetRect(ethMotors.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(146f, -28f), new Vector2(88f, 24f));
+            SetRect(ethMotors.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(174f, -28f), new Vector2(140f, 24f));
+            refs.TxtBrandRight = ethMotors;
 
             Button closeBtn = CreateBadgeButton("Btn_Close", panel, tex, font, "✕", ColCharcoalBtn, Color.white, 12, ColBorderHair);
             SetRect(closeBtn.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-36f, -28f), new Vector2(28f, 28f));
             closeBtn.onClick.AddListener(() => onClose?.Invoke());
 
-            // Ayırıcı Çizgi
             GameObject div = new GameObject("HeaderDivider", typeof(RectTransform), typeof(Image));
             div.transform.SetParent(panel, false);
             SetRect(div.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -52f), new Vector2(392f, 1f));
             div.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.09f);
             div.GetComponent<Image>().raycastTarget = false;
 
-            // Araç Adı + Kategori Rozeti (keskin modern köşeli)
             Text vName = CreateText("Txt_VehName", panel, font, "Araç Adı", 20, DealerFontStyle.Bold, DealerTextAnchor.MiddleLeft, Color.white);
             SetRect(vName.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(162f, -74f), new Vector2(280f, 32f));
             refs.TxtVehicleName = vName;
@@ -187,13 +208,11 @@ namespace AtelierClothingClient.DealershipSystem.UI
             Stretch(catTxt.rectTransform);
             refs.TxtCategoryBadge = catTxt;
 
-            // 2x2 İstatistik Kartları (daha dengeli ve sıkı hizalı)
             refs.TxtPriceValue = CreateStatBox(panel, tex, font, "SATIŞ FİYATI", "$0", new Vector2(-101f, -123f), ColPink, out refs.TxtPriceLabel);
             refs.TxtSpeedValue = CreateStatBox(panel, tex, font, "MAKSİMUM HIZ", "0 km/h", new Vector2(101f, -123f), ColMint, out _);
             refs.TxtSeatsValue = CreateStatBox(panel, tex, font, "KOLTUK", "2 Kişilik", new Vector2(-101f, -185f), Color.white, out _);
             refs.TxtFuelTrunkValue = CreateStatBox(panel, tex, font, "YAKIT & BAGAJ", "0 L • 0x0", new Vector2(101f, -185f), Color.white, out _);
 
-            // Renk Seçimi Kartı
             RectTransform colorBox = CreateGlassCard("ColorSection", panel, tex, ColCharcoalCard, ColBorderHair);
             SetRect(colorBox, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -263f), new Vector2(392f, 80f));
             refs.ColorSectionObj = colorBox.gameObject;
@@ -236,21 +255,26 @@ namespace AtelierClothingClient.DealershipSystem.UI
                 refs.SwatchBorders[i] = bImg;
             }
 
-            // Plaka Seçimi & Canlı TR Önizleme Kartı
             BuildPlateSection(panel, refs, tex, font, onPlateModeChanged, onPlateInputChanged);
+            BuildP2PSection(panel, refs, tex, font, onP2PListClicked, onP2PCancelClicked, onP2PPriceChanged);
 
-            // Alt Bilgi & Butonlar
             Text info = CreateText("Txt_Hint", panel, font, "Test sürüşü 60 sn sürer, araç hasar almaz.\nSatın alımda araç dış teslimat alanına çıkarılır.", 10, DealerFontStyle.Normal, DealerTextAnchor.MiddleCenter, ColMuted);
             SetRect(info.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 88f), new Vector2(392f, 30f));
+            refs.TxtHint = info;
 
             Button btnTest = CreateBadgeButton("Btn_TestDrive", panel, tex, font, "DENE (60 SN)", ColCharcoalBtn, Color.white, 12, ColBorderHair);
             SetRect(btnTest.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-101f, 44f), new Vector2(190f, 44f));
             btnTest.onClick.AddListener(() => onTest?.Invoke());
+            refs.BtnTest = btnTest;
+            refs.ImgTestBg = btnTest.GetComponent<Image>();
+            refs.TxtTestBtn = btnTest.GetComponentInChildren<Text>();
 
             Button btnBuy = CreateBadgeButton("Btn_Buy", panel, tex, font, "SATIN AL", ColPink, ColDarkText, 13, new Color(1f, 0.72f, 0.88f, 0.6f));
-            SetRect(btnBuy.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(101f, 44f), new Vector2(190f, 44f));
+            RectTransform buyRt = btnBuy.GetComponent<RectTransform>();
+            SetRect(buyRt, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(101f, 44f), new Vector2(190f, 44f));
             btnBuy.onClick.AddListener(() => onBuy?.Invoke());
             refs.BtnBuy = btnBuy;
+            refs.BtnBuyRt = buyRt;
             refs.ImgBuyBg = btnBuy.GetComponent<Image>();
             refs.TxtBuyBtn = btnBuy.GetComponentInChildren<Text>();
         }
@@ -284,7 +308,6 @@ namespace AtelierClothingClient.DealershipSystem.UI
             refs.ImgPlateCustomBg = btnCustom.GetComponent<Image>();
             refs.TxtPlateCustom = btnCustom.GetComponentInChildren<Text>();
 
-            // Canlı TR Plaka Önizlemesi (keskin dikdörtgen köşeler)
             RectTransform plateCard = CreateBadgeBox("PlatePreviewCard", box, tex, new Color(0.95f, 0.96f, 0.98f, 1f), new Color(0.08f, 0.09f, 0.12f, 1f));
             SetRect(plateCard, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -57f), new Vector2(228f, 38f));
 
@@ -297,7 +320,6 @@ namespace AtelierClothingClient.DealershipSystem.UI
             SetRect(previewTxt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(11f, 0f), new Vector2(190f, 32f));
             refs.TxtPlatePreview = previewTxt;
 
-            // Otomatik Mod Yazısı
             GameObject autoHintObj = new GameObject("AutoPlateHint", typeof(RectTransform));
             autoHintObj.transform.SetParent(box, false);
             SetRect(autoHintObj.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 36f), new Vector2(360f, 44f));
@@ -305,7 +327,6 @@ namespace AtelierClothingClient.DealershipSystem.UI
             Stretch(autoHint.rectTransform);
             refs.AutoPlateHintObj = autoHintObj;
 
-            // Özel Plaka Input Alanları
             GameObject customObj = new GameObject("CustomPlateInputs", typeof(RectTransform));
             customObj.transform.SetParent(box, false);
             SetRect(customObj.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 44f), new Vector2(366f, 34f));
@@ -333,6 +354,64 @@ namespace AtelierClothingClient.DealershipSystem.UI
 
             customObj.SetActive(false);
             feeInfo.gameObject.SetActive(false);
+        }
+
+        private static void BuildP2PSection(
+            Transform panel,
+            DealershipUIReferences refs,
+            DealershipTextureFactory tex,
+            object font,
+            Action<string> onListClicked,
+            Action onCancelClicked,
+            Action onPriceChanged)
+        {
+            RectTransform box = CreateGlassCard("P2PSection", panel, tex, ColCharcoalCard, ColBorderHair);
+            SetRect(box, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -328f), new Vector2(392f, 206f));
+            refs.P2PSectionObj = box.gameObject;
+            refs.P2PSectionRt = box;
+
+            Text hdr = CreateText("Txt_P2PHdr", box, font, "2. EL ARAÇ SATIŞI", 10, DealerFontStyle.Bold, DealerTextAnchor.MiddleCenter, ColPinkSoft);
+            SetRect(hdr.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -18f), new Vector2(360f, 18f));
+            refs.TxtP2PHeader = hdr;
+
+            RectTransform plateCard = CreateBadgeBox("P2PPlateCard", box, tex, new Color(0.95f, 0.96f, 0.98f, 1f), new Color(0.08f, 0.09f, 0.12f, 1f));
+            SetRect(plateCard, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -52f), new Vector2(228f, 38f));
+
+            RectTransform trStrip = CreateBadgeBox("TR_Strip", plateCard, tex, new Color(0.06f, 0.30f, 0.64f, 1f));
+            SetRect(trStrip, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(22f, 32f));
+            Text trTxt = CreateText("Txt_TR", trStrip, font, "TR", 9, DealerFontStyle.Bold, DealerTextAnchor.LowerCenter, Color.white);
+            Stretch(trTxt.rectTransform, 3f);
+
+            Text pTxt = CreateText("Txt_P2PPlate", plateCard, font, "34 ??? ???", 18, DealerFontStyle.Bold, DealerTextAnchor.MiddleCenter, ColDarkText);
+            SetRect(pTxt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(11f, 0f), new Vector2(190f, 32f));
+            refs.TxtP2PPlate = pTxt;
+
+            Text info = CreateText("Txt_P2PInfo", box, font, "Satın alındığında araç ve plaka size devredilir.", 11, DealerFontStyle.Normal, DealerTextAnchor.MiddleCenter, ColMuted);
+            SetRect(info.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -94f), new Vector2(360f, 34f));
+            refs.TxtP2PInfo = info;
+
+            GameObject sellerObj = new GameObject("P2PSellerControls", typeof(RectTransform));
+            sellerObj.transform.SetParent(box, false);
+            SetRect(sellerObj.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 46f), new Vector2(366f, 76f));
+            refs.P2PSellerControlsObj = sellerObj;
+
+            InputField inpPrice = CreatePlateInput("Input_P2PPrice", sellerObj.transform, tex, font, "Satış Fiyatı ($)", 11, false);
+            SetRect(inpPrice.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -17f), new Vector2(360f, 34f));
+            inpPrice.onValueChanged.AddListener(_ => onPriceChanged?.Invoke());
+            refs.InputP2PPrice = inpPrice;
+
+            Button btnList = CreateBadgeButton("Btn_P2PList", sellerObj.transform, tex, font, "SATIŞA ÇIKAR", ColPink, ColDarkText, 12, ColBorderHair);
+            SetRect(btnList.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-92f, 17f), new Vector2(174f, 34f));
+            btnList.onClick.AddListener(() => onListClicked?.Invoke(inpPrice.text));
+            refs.BtnP2PList = btnList;
+            refs.TxtP2PListBtn = btnList.GetComponentInChildren<Text>();
+
+            Button btnCancel = CreateBadgeButton("Btn_P2PCancel", sellerObj.transform, tex, font, "SATIŞTAN KALDIR", new Color(0.42f, 0.14f, 0.18f, 1f), Color.white, 11, ColBorderHair);
+            SetRect(btnCancel.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(92f, 17f), new Vector2(174f, 34f));
+            btnCancel.onClick.AddListener(() => onCancelClicked?.Invoke());
+            refs.BtnP2PCancel = btnCancel;
+
+            box.gameObject.SetActive(false);
         }
 
         private static InputField CreatePlateInput(string name, Transform parent, DealershipTextureFactory tex, object font, string placeholder, int charLimit, bool digitsOnly)

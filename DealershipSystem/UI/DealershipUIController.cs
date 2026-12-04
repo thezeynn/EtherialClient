@@ -11,7 +11,7 @@ namespace AtelierClothingClient.DealershipSystem.UI
         private static readonly Color ColMint     = new Color(0.18f, 0.88f, 0.66f, 1f);
         private static readonly Color ColIdleBtn  = new Color(0.155f, 0.160f, 0.192f, 1f);
         private static readonly Color ColDarkText = new Color(0.07f, 0.07f, 0.09f, 1f);
-        private static readonly Color ColMuted    = new Color(0.54f, 0.56f, 0.63f, 1f);
+        private static readonly Color ColMuted    = new Color(0.55f, 0.58f, 0.65f, 1f);
 
         private readonly DealershipClientController _controller;
         private readonly DealershipDataService _data;
@@ -46,12 +46,15 @@ namespace AtelierClothingClient.DealershipSystem.UI
                 onFinishTestClicked: () => _controller.RequestFinishTestDrive(),
                 onSwatchClicked: idx => _controller.SelectColorSwatch(idx),
                 onPlateModeChanged: SetCustomPlateMode,
-                onPlateInputChanged: OnCustomPlateInputChanged);
+                onPlateInputChanged: OnCustomPlateInputChanged,
+                onP2PListClicked: rawPrice => _controller.RequestListP2PVehicle(rawPrice),
+                onP2PCancelClicked: () => _controller.RequestCancelP2PSale(),
+                onP2PPriceChanged: OnP2PPriceInputChanged);
         }
 
         public void SetPromptVisible(bool visible, ShowroomVehicleDto dto)
         {
-            if (!visible)
+            if (!visible || dto == null)
             {
                 if (IsBuilt && _ui.PromptBanner.activeSelf)
                     _ui.PromptBanner.SetActive(false);
@@ -59,10 +62,46 @@ namespace AtelierClothingClient.DealershipSystem.UI
             }
 
             EnsureBuilt();
-            string priceStr = dto.HasServerPrice
-                ? $"{_data.CurrencySymbol}{dto.Price:N0}"
-                : "Fiyat için incele";
-            _ui.TxtPromptTitle.text = $"{dto.Name}  •  {priceStr}";
+
+            if (dto.IsP2PMode)
+            {
+                if (dto.IsP2PSellerOwned)
+                {
+                    _ui.TxtPromptTitle.text = dto.IsP2PListed
+                        ? $"{dto.Name}  •  Satışta: {_data.CurrencySymbol}{dto.Price:N0}"
+                        : $"{dto.Name}  •  Kişisel Aracın";
+                    if (_ui.TxtPromptSub != null)
+                    {
+                        _ui.TxtPromptSub.text = "ETHERIAL 2. EL  •  Satışa koy veya yönet [K]";
+                        _ui.TxtPromptSub.color = ColMint;
+                    }
+                }
+                else
+                {
+                    _ui.TxtPromptTitle.text = $"{dto.Name}  •  {_data.CurrencySymbol}{dto.Price:N0}";
+                    if (_ui.TxtPromptSub != null)
+                    {
+                        _ui.TxtPromptSub.text = $"SATILIK ({dto.P2PSellerName})  •  İncele ve satın al [K]";
+                        _ui.TxtPromptSub.color = ColPink;
+                    }
+                }
+            }
+            else
+            {
+                string priceStr = dto.HasServerPrice
+                    ? $"{_data.CurrencySymbol}{dto.Price:N0}"
+                    : "Fiyat için incele";
+                _ui.TxtPromptTitle.text = $"{dto.Name}  •  {priceStr}";
+
+                bool closed = _data.CloseAtNight && DealershipReflectionHelper.IsNighttime();
+                if (_ui.TxtPromptSub != null)
+                {
+                    _ui.TxtPromptSub.text = closed
+                        ? "GALERİ KAPALI (AKŞAM)  •  Sadece vitrin inceleme [F]"
+                        : "ETHERIAL GALERİ  •  İncele, dene veya satın al [F]";
+                    _ui.TxtPromptSub.color = closed ? new Color(0.95f, 0.45f, 0.52f, 1f) : ColMuted;
+                }
+            }
 
             if (!_ui.PromptBanner.activeSelf)
                 _ui.PromptBanner.SetActive(true);
@@ -75,6 +114,7 @@ namespace AtelierClothingClient.DealershipSystem.UI
             _isSyncingInputs = true;
             if (_ui.InputPlateLetters != null) _ui.InputPlateLetters.text = "";
             if (_ui.InputPlateDigits != null) _ui.InputPlateDigits.text = "";
+            if (_ui.InputP2PPrice != null) _ui.InputP2PPrice.text = "";
             _isSyncingInputs = false;
         }
 
@@ -86,6 +126,9 @@ namespace AtelierClothingClient.DealershipSystem.UI
             if (!_data.AllowCustomPlates)
                 _useCustomPlate = false;
 
+            if (_ui.TxtBrandRight != null)
+                _ui.TxtBrandRight.text = dto.IsP2PMode ? "2. EL SATIŞ" : "MOTORS";
+
             _ui.TxtCategoryBadge.text = string.IsNullOrWhiteSpace(dto.Category) ? "GALERİ" : dto.Category.ToUpperInvariant();
             _ui.TxtVehicleName.text = dto.Name;
             if (_ui.TxtBalance != null)
@@ -95,16 +138,99 @@ namespace AtelierClothingClient.DealershipSystem.UI
             _ui.TxtSeatsValue.text = $"{dto.SeatCount} Kişilik";
             _ui.TxtFuelTrunkValue.text = $"{dto.FuelMax} L  •  {dto.TrunkCols}x{dto.TrunkRows}";
 
-            if (_ui.PlateSectionObj != null)
-                _ui.PlateSectionObj.SetActive(true);
-            if (_ui.BtnPlateCustom != null)
-                _ui.BtnPlateCustom.gameObject.SetActive(_data.AllowCustomPlates);
+            if (dto.IsP2PMode)
+            {
+                ShowP2PContent(dto);
+            }
+            else
+            {
+                _ui.InspectPanelRt.sizeDelta = new Vector2(436f, 586f);
+                if (_ui.P2PSectionObj != null) _ui.P2PSectionObj.SetActive(false);
+                if (_ui.PlateSectionObj != null) _ui.PlateSectionObj.SetActive(true);
+                if (_ui.BtnPlateCustom != null) _ui.BtnPlateCustom.gameObject.SetActive(_data.AllowCustomPlates);
+                if (_ui.TxtHint != null) _ui.TxtHint.gameObject.SetActive(true);
+                if (_ui.BtnTest != null) _ui.BtnTest.gameObject.SetActive(true);
+                if (_ui.BtnBuy != null) _ui.BtnBuy.gameObject.SetActive(true);
+                if (_ui.BtnBuyRt != null)
+                {
+                    _ui.BtnBuyRt.anchoredPosition = new Vector2(101f, 44f);
+                    _ui.BtnBuyRt.sizeDelta = new Vector2(190f, 44f);
+                }
 
-            RefreshPlateAndPriceUI();
-            UpdateSelectedSwatch(swatches, selectedSwatchIdx);
+                RefreshPlateAndPriceUI();
+                UpdateSelectedSwatch(swatches, selectedSwatchIdx);
+            }
 
             if (!_ui.InspectPanel.activeSelf) _ui.InspectPanel.SetActive(true);
             if (!_ui.CameraHintBar.activeSelf) _ui.CameraHintBar.SetActive(true);
+        }
+
+        private void ShowP2PContent(ShowroomVehicleDto dto)
+        {
+            if (_ui.ColorSectionObj != null) _ui.ColorSectionObj.SetActive(false);
+            if (_ui.PlateSectionObj != null) _ui.PlateSectionObj.SetActive(false);
+            if (_ui.TxtHint != null) _ui.TxtHint.gameObject.SetActive(false);
+            if (_ui.BtnTest != null) _ui.BtnTest.gameObject.SetActive(false);
+            if (_ui.P2PSectionObj != null) _ui.P2PSectionObj.SetActive(true);
+
+            _ui.TxtP2PPlate.text = string.IsNullOrWhiteSpace(dto.P2PLicensePlate) ? "TESCİLLİ" : dto.P2PLicensePlate;
+
+            string hpInfo = "";
+            if (dto.LiveVehicle != null && dto.LiveVehicle.asset != null && dto.LiveVehicle.asset.health > 0)
+            {
+                int hp = Mathf.RoundToInt(100f * dto.LiveVehicle.health / dto.LiveVehicle.asset.health);
+                hpInfo = $"Araç Sağlığı: %{hp}  •  ";
+            }
+
+            if (dto.IsP2PSellerOwned)
+            {
+                _ui.InspectPanelRt.sizeDelta = new Vector2(436f, 456f);
+                _ui.P2PSectionRt.anchoredPosition = new Vector2(0f, -328f);
+                _ui.P2PSectionRt.sizeDelta = new Vector2(392f, 206f);
+                _ui.P2PSellerControlsObj.SetActive(true);
+                _ui.BtnBuy.gameObject.SetActive(false);
+
+                _ui.TxtPriceLabel.text = dto.IsP2PListed ? "SATIŞ FİYATIN" : "DURUM";
+                _ui.TxtPriceValue.text = dto.IsP2PListed ? $"{_data.CurrencySymbol}{dto.Price:N0}" : "Satışta Değil";
+
+                _ui.TxtP2PHeader.text = dto.IsP2PListed
+                    ? $"İLANDA  •  {_data.CurrencySymbol}{dto.Price:N0}"
+                    : "ARACINI SATIŞA ÇIKAR";
+                _ui.TxtP2PInfo.text = $"{hpInfo}Satıldığında plaka ve mülkiyet alıcıya geçer.";
+                _ui.TxtP2PListBtn.text = dto.IsP2PListed ? "FİYATI GÜNCELLE" : "SATIŞA ÇIKAR";
+                _ui.BtnP2PCancel.gameObject.SetActive(dto.IsP2PListed);
+
+                RectTransform listRt = _ui.BtnP2PList.GetComponent<RectTransform>();
+                listRt.anchoredPosition = dto.IsP2PListed ? new Vector2(-92f, 17f) : new Vector2(0f, 17f);
+                listRt.sizeDelta = dto.IsP2PListed ? new Vector2(174f, 34f) : new Vector2(360f, 34f);
+
+                if (_ui.InputP2PPrice != null && !_ui.InputP2PPrice.isFocused && dto.IsP2PListed && string.IsNullOrEmpty(_ui.InputP2PPrice.text))
+                {
+                    _isSyncingInputs = true;
+                    _ui.InputP2PPrice.text = FormatThousandsDot(dto.Price.ToString("F0"));
+                    _isSyncingInputs = false;
+                }
+            }
+            else
+            {
+                _ui.InspectPanelRt.sizeDelta = new Vector2(436f, 436f);
+                _ui.P2PSectionRt.anchoredPosition = new Vector2(0f, -290f);
+                _ui.P2PSectionRt.sizeDelta = new Vector2(392f, 130f);
+                _ui.P2PSellerControlsObj.SetActive(false);
+                _ui.BtnBuy.gameObject.SetActive(true);
+                _ui.BtnBuyRt.anchoredPosition = new Vector2(0f, 44f);
+                _ui.BtnBuyRt.sizeDelta = new Vector2(392f, 44f);
+
+                _ui.TxtPriceLabel.text = "2. EL SATIŞ FİYATI";
+                _ui.TxtPriceValue.text = $"{_data.CurrencySymbol}{dto.Price:N0}";
+                _ui.TxtP2PHeader.text = $"SATICI: {(dto.P2PSellerName ?? "Oyuncu").ToUpperInvariant()}";
+                _ui.TxtP2PInfo.text = $"{hpInfo}Satın alındığında bu araç ve plaka size devredilir.";
+
+                bool canAfford = !_data.HasServerBalance || _data.PlayerBalance >= dto.Price;
+                _ui.ImgBuyBg.color = canAfford ? ColPink : new Color(0.28f, 0.12f, 0.16f, 0.96f);
+                _ui.TxtBuyBtn.color = canAfford ? ColDarkText : new Color(0.95f, 0.55f, 0.60f, 1f);
+                _ui.TxtBuyBtn.text = canAfford ? "SATIN AL" : "BAKİYE YETERSİZ";
+            }
         }
 
         private void SetCustomPlateMode(bool custom)
@@ -149,6 +275,48 @@ namespace AtelierClothingClient.DealershipSystem.UI
 
             _isSyncingInputs = false;
             RefreshPlateAndPriceUI();
+        }
+
+        private void OnP2PPriceInputChanged()
+        {
+            if (_isSyncingInputs || !IsBuilt || _ui.InputP2PPrice == null) return;
+            _isSyncingInputs = true;
+
+            string raw = _ui.InputP2PPrice.text ?? "";
+            StringBuilder digits = new StringBuilder(9);
+            for (int i = 0; i < raw.Length && digits.Length < 9; i++)
+            {
+                if (raw[i] >= '0' && raw[i] <= '9')
+                    digits.Append(raw[i]);
+            }
+
+            string formatted = FormatThousandsDot(digits.ToString());
+            if (_ui.InputP2PPrice.text != formatted)
+            {
+                _ui.InputP2PPrice.text = formatted;
+                _ui.InputP2PPrice.caretPosition = formatted.Length;
+                _ui.InputP2PPrice.selectionAnchorPosition = formatted.Length;
+                _ui.InputP2PPrice.selectionFocusPosition = formatted.Length;
+            }
+
+            _isSyncingInputs = false;
+        }
+
+        private static string FormatThousandsDot(string digits)
+        {
+            if (string.IsNullOrEmpty(digits)) return "";
+            StringBuilder sb = new StringBuilder(digits.Length + 3);
+            int count = 0;
+            for (int i = digits.Length - 1; i >= 0; i--)
+            {
+                if (count > 0 && count % 3 == 0) sb.Append('.');
+                sb.Append(digits[i]);
+                count++;
+            }
+            char[] arr = new char[sb.Length];
+            for (int i = 0; i < sb.Length; i++)
+                arr[i] = sb[sb.Length - 1 - i];
+            return new string(arr);
         }
 
         private void RefreshPlateAndPriceUI()
@@ -201,8 +369,9 @@ namespace AtelierClothingClient.DealershipSystem.UI
                 _ui.TxtPlatePreview.text = $"{city} ??? ???";
             }
 
-            if (_currentDto != null)
+            if (_currentDto != null && !_currentDto.IsP2PMode)
             {
+                bool isClosed = _data.CloseAtNight && DealershipReflectionHelper.IsNighttime();
                 decimal total = _currentDto.Price + plateFee;
                 if (_ui.TxtPriceLabel != null)
                     _ui.TxtPriceLabel.text = _useCustomPlate ? "TOPLAM (PLAKA DAHİL)" : "SATIŞ FİYATI";
@@ -211,10 +380,41 @@ namespace AtelierClothingClient.DealershipSystem.UI
                     ? $"{_data.CurrencySymbol}{total:N0}"
                     : "Sunucu Fiyatı";
 
-                bool canAfford = !_data.HasServerBalance || !_currentDto.HasServerPrice || _data.PlayerBalance >= total;
-                _ui.ImgBuyBg.color = canAfford ? ColPink : new Color(0.28f, 0.12f, 0.16f, 0.96f);
-                _ui.TxtBuyBtn.color = canAfford ? ColDarkText : new Color(0.95f, 0.55f, 0.60f, 1f);
-                _ui.TxtBuyBtn.text = canAfford ? "SATIN AL" : "BAKİYE YETERSİZ";
+                if (isClosed)
+                {
+                    if (_ui.ImgTestBg != null) _ui.ImgTestBg.color = new Color(0.18f, 0.12f, 0.15f, 0.96f);
+                    if (_ui.TxtTestBtn != null)
+                    {
+                        _ui.TxtTestBtn.text = "KAPALI (AKŞAM)";
+                        _ui.TxtTestBtn.color = new Color(0.85f, 0.55f, 0.60f, 1f);
+                    }
+                    _ui.ImgBuyBg.color = new Color(0.28f, 0.12f, 0.16f, 0.96f);
+                    _ui.TxtBuyBtn.color = new Color(0.95f, 0.55f, 0.60f, 1f);
+                    _ui.TxtBuyBtn.text = "GALERİ KAPALI";
+                    if (_ui.TxtHint != null)
+                    {
+                        _ui.TxtHint.text = "Galeri akşam saatlerinde kapalıdır.\nSabah mesai saatlerinde deneme ve satın alma açılır.";
+                        _ui.TxtHint.color = new Color(0.95f, 0.50f, 0.56f, 1f);
+                    }
+                }
+                else
+                {
+                    if (_ui.ImgTestBg != null) _ui.ImgTestBg.color = ColIdleBtn;
+                    if (_ui.TxtTestBtn != null)
+                    {
+                        _ui.TxtTestBtn.text = $"DENE ({_data.TestDriveDurationSeconds} SN)";
+                        _ui.TxtTestBtn.color = Color.white;
+                    }
+                    bool canAfford = !_data.HasServerBalance || !_currentDto.HasServerPrice || _data.PlayerBalance >= total;
+                    _ui.ImgBuyBg.color = canAfford ? ColPink : new Color(0.28f, 0.12f, 0.16f, 0.96f);
+                    _ui.TxtBuyBtn.color = canAfford ? ColDarkText : new Color(0.95f, 0.55f, 0.60f, 1f);
+                    _ui.TxtBuyBtn.text = canAfford ? "SATIN AL" : "BAKİYE YETERSİZ";
+                    if (_ui.TxtHint != null)
+                    {
+                        _ui.TxtHint.text = $"Test sürüşü {_data.TestDriveDurationSeconds} sn sürer, araç hasar almaz.\nSatın alımda araç dış teslimat alanına çıkarılır.";
+                        _ui.TxtHint.color = ColMuted;
+                    }
+                }
             }
         }
 

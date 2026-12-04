@@ -753,6 +753,29 @@ namespace AtelierClothingClient.DealershipSystem.Core
             return f;
         }
 
+        private static PropertyInfo _pIsNighttime;
+        private static PropertyInfo _pIsDaytime;
+        private static bool _lightingResolved;
+
+        public static bool IsNighttime()
+        {
+            if (!_lightingResolved)
+            {
+                _lightingResolved = true;
+                BindingFlags stat = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
+                Type tLm = typeof(LightingManager);
+                _pIsNighttime = tLm.GetProperty("isNighttime", stat);
+                _pIsDaytime = tLm.GetProperty("isDaytime", stat);
+            }
+            try
+            {
+                if (_pIsNighttime != null) return (bool)_pIsNighttime.GetValue(null, null);
+                if (_pIsDaytime != null) return !(bool)_pIsDaytime.GetValue(null, null);
+            }
+            catch { }
+            return false;
+        }
+
         public static void ApplyTextStyle(Text t, object fontObj, DealerFontStyle style, DealerTextAnchor align)
         {
             if (t == null) return;
