@@ -58,6 +58,9 @@ namespace AtelierClothingClient.MapSystem.Core
         private static MemberInfo _mDashboardActive;
         private static MethodInfo _mDashboardClose;
         private static MemberInfo _mInfoUiActive;
+        private static MethodInfo _mInfoUiClose;
+        private static MemberInfo _mInvUiActive;
+        private static MethodInfo _mInvUiOpen;
         private static MemberInfo _mPauseActive;
         private static MethodInfo _mPauseClose;
         private static MethodInfo _mLifeOpen;
@@ -158,7 +161,18 @@ namespace AtelierClothingClient.MapSystem.Core
             _mDashboardClose = tDash.GetMethod("close", anyStat);
 
             Type tInfo = FindType("SDG.Unturned.PlayerDashboardInformationUI");
-            if (tInfo != null) _mInfoUiActive = GetMember(tInfo, "active", anyStat);
+            if (tInfo != null)
+            {
+                _mInfoUiActive = GetMember(tInfo, "active", anyStat);
+                _mInfoUiClose = tInfo.GetMethod("close", anyStat);
+            }
+
+            Type tInv = FindType("SDG.Unturned.PlayerDashboardInventoryUI");
+            if (tInv != null)
+            {
+                _mInvUiActive = GetMember(tInv, "active", anyStat);
+                _mInvUiOpen = tInv.GetMethod("open", anyStat);
+            }
 
             Type tPause = FindType("SDG.Unturned.PlayerPauseUI");
             if (tPause != null)
@@ -372,6 +386,26 @@ namespace AtelierClothingClient.MapSystem.Core
             {
                 _mDashboardClose?.Invoke(null, null);
                 EnsureLifeUiOpen();
+            }
+            catch { }
+        }
+
+        public static void RedirectVanillaMapTabToInventory()
+        {
+            try
+            {
+                if (!IsVanillaInfoTabActive()) return;
+                _mInfoUiClose?.Invoke(null, null);
+
+                if (_mInvUiOpen != null)
+                {
+                    if (!(_mInvUiActive != null && ReadMember(_mInvUiActive) is bool invActive && invActive))
+                        _mInvUiOpen.Invoke(null, null);
+                }
+                else
+                {
+                    CloseVanillaDashboard();
+                }
             }
             catch { }
         }

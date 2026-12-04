@@ -142,13 +142,17 @@ namespace AtelierClothingClient.MapSystem.Core
         {
             if (!_levelInitialized) return;
 
-            if (IsMapOpen || Time.unscaledTime <= _suppressVanillaMapUntil)
+            if (IsMapOpen || AtelierShopClientController.IsShopSessionActive || DealershipClientController.IsMenuOpen || Time.unscaledTime <= _suppressVanillaMapUntil)
             {
                 if (MapReflectionHelper.IsVanillaDashboardActive() &&
-                    (IsMapOpen || MapReflectionHelper.IsVanillaInfoTabActive() || Time.unscaledTime <= _suppressVanillaMapUntil))
+                    (IsMapOpen || AtelierShopClientController.IsShopSessionActive || DealershipClientController.IsMenuOpen || MapReflectionHelper.IsVanillaInfoTabActive() || Time.unscaledTime <= _suppressVanillaMapUntil))
                 {
                     MapReflectionHelper.CloseVanillaDashboard();
                 }
+            }
+            else if (MapReflectionHelper.IsVanillaDashboardActive() && MapReflectionHelper.IsVanillaInfoTabActive())
+            {
+                MapReflectionHelper.RedirectVanillaMapTabToInventory();
             }
 
             if (Time.unscaledTime <= _suppressPauseMenuUntil && MapReflectionHelper.IsPauseMenuOpen())

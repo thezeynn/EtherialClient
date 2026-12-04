@@ -33,8 +33,6 @@ namespace AtelierClothingClient
         private bool isAimingMannequin = false;
         private bool isInsideMarkerZone = false;
         private float nextMarkerBridgeScanAt = 0f;
-        private float nextMarkerSyncRequestAt = 0f;
-        private int markerSyncAttempts = 0;
         private float nextPromptScanAt = 0f;
         private float nextPromptCmdAt = 0f;
 
@@ -92,24 +90,10 @@ namespace AtelierClothingClient
                         if (bridgeMarkersText != null)
                         {
                             lastMarkerSeq = -1;
-                            markerSyncAttempts = 0;
                             bridgeMarkersText.RegisterDirtyVerticesCallback(OnMarkersBridgeDirty);
                             if (!string.IsNullOrEmpty(bridgeMarkersText.text))
                                 markerQueue.Enqueue(bridgeMarkersText.text);
                             ModuleEntry.LogDebug("Bridge_Markers baglandi.");
-                        }
-                    }
-                    else
-                    {
-                        if (nextMarkerSyncRequestAt <= 0f)
-                            nextMarkerSyncRequestAt = Time.unscaledTime + 1.5f;
-
-                        if (markerSyncAttempts < 4 && Time.unscaledTime >= nextMarkerSyncRequestAt)
-                        {
-                            markerSyncAttempts++;
-                            nextMarkerSyncRequestAt = Time.unscaledTime + 3.5f;
-                            ChatManager.sendChat(EChatMode.GLOBAL, "/kabinsync");
-                            ModuleEntry.LogDebug($"Bridge_Markers bekleniyor -> /kabinsync gonderildi (#{markerSyncAttempts}).");
                         }
                     }
                 }
@@ -168,8 +152,6 @@ namespace AtelierClothingClient
             zonePromptBannerObj = null;
             zonePromptLabelText = null;
             lastMarkerSeq = -1;
-            markerSyncAttempts = 0;
-            nextMarkerSyncRequestAt = 0f;
             markerQueue.Clear();
             isInsideMarkerZone = false;
             isAimingMannequin = false;

@@ -49,6 +49,7 @@ namespace AtelierClothingClient.DealershipSystem.Core
         private string _testingVehicleName = "Test Aracı";
         private float _localTestEndsAt;
         private int _lastShownSec = -1;
+        private float _outOfTestCarSince = -1f;
 
         // Teslimat Parlayan Halka İşareti
         private GameObject _deliveryMarkerObj;
@@ -176,6 +177,7 @@ namespace AtelierClothingClient.DealershipSystem.Core
 
                 if (inCar)
                 {
+                    _outOfTestCarSince = -1f;
                     int remSec = Mathf.Max(0, Mathf.CeilToInt(_localTestEndsAt - Time.realtimeSinceStartup));
                     if (remSec != _lastShownSec)
                     {
@@ -185,16 +187,18 @@ namespace AtelierClothingClient.DealershipSystem.Core
 
                     if (!MapReflectionHelper.IsChatting() &&
                         !MapReflectionHelper.IsUiInputFocused() &&
-                        Time.unscaledTime >= _testStartedAt + 0.8f &&
+                        Time.unscaledTime >= _testStartedAt + 0.6f &&
                         Time.unscaledTime >= _nextActionCmdAt &&
                         DealershipReflectionHelper.GetKeyDown(KeyCode.F))
                     {
                         RequestFinishTestDrive();
                     }
                 }
-                else if (!_dataService.HasBridgeConnected && Time.realtimeSinceStartup > _localTestEndsAt - (_dataService.TestDriveDurationSeconds - 2f))
+                else
                 {
-                    EndLocalTestState();
+                    if (_outOfTestCarSince < 0f) _outOfTestCarSince = Time.unscaledTime;
+                    if (Time.unscaledTime - _outOfTestCarSince >= 2.0f || Time.realtimeSinceStartup > _localTestEndsAt + 1.5f)
+                        EndLocalTestState();
                 }
                 return;
             }
@@ -997,6 +1001,7 @@ namespace AtelierClothingClient.DealershipSystem.Core
         {
             IsTesting = false;
             _awaitingTestStart = false;
+            _outOfTestCarSince = -1f;
             _lastShownSec = -1;
             _uiController?.SetTestHudVisible(false);
         }

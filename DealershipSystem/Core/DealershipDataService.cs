@@ -118,10 +118,19 @@ namespace AtelierClothingClient.DealershipSystem.Core
 
                 int sep = raw.IndexOf('|');
                 if (sep <= 0) continue;
-                if (!int.TryParse(raw.Substring(0, sep), out int seq) || seq <= _lastSeq) continue;
+                if (!int.TryParse(raw.Substring(0, sep), out int seq)) continue;
+
+                string body = raw.Substring(sep + 1);
+                if (seq <= _lastSeq)
+                {
+                    if (body.StartsWith("INIT|"))
+                        _lastSeq = seq - 1;
+                    else
+                        continue;
+                }
 
                 _lastSeq = seq;
-                HandlePacket(raw.Substring(sep + 1));
+                try { HandlePacket(body); } catch { }
             }
         }
 
