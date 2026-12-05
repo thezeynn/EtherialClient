@@ -1,0 +1,38 @@
+{
+  "version": "1.0.1",
+  "notes": "Fix",
+  "generatedAtUtc": "2026-12-05T16:03:38.0863060Z",
+  "baseUrl": "https://raw.githubusercontent.com/thezeynn/EtherialClient/main/",
+  "files": [
+    {
+      "relativePath": "AtelierClothingClient/AtelierClothingClient.dll",
+      "sha256": "802e48d8d74c0ed947a6857631f4624c6367dfbc18d9e3df059647154520f2cb",
+      "size": 382464,
+      "downloadUrl": null
+    },
+    {
+      "relativePath": "AtelierClothingClient/AtelierClothingClient.module",
+      "sha256": "973d8af8506defbfc46bcae1597d7edf2e1571e13e646bd38a27068c827808ca",
+      "size": 194,
+      "downloadUrl": null
+    },
+    {
+      "relativePath": "AtelierClothingClient/StudioBackground.jpg",
+      "sha256": "da179f6e06188809f1c5ba38561c74b99c1c7a06c71851f3aa6bb34b26ce9bb4",
+      "size": 34907,
+      "downloadUrl": null
+    },
+    {
+      "relativePath": "EtherialAutoConnect/EtherialAutoConnect.dll",
+      "sha256": "1a452b772c0a327c75a677621a03b5d05dfdbf5a33b14bdb6f7a8657ddd707a3",
+      "size": 8192,
+      "downloadUrl": null
+    },
+    {
+      "relativePath": "EtherialAutoConnect/EtherialAutoConnect.module",
+      "sha256": "742411adb76192cb21fcf1e02648030c3a4ee7f08b9acb42febfde6c76a3b2ba",
+      "size": 181,
+      "downloadUrl": null
+    }
+  ]
+}
