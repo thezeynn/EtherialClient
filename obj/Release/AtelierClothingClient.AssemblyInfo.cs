@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AtelierClothingClient")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e8587086be443b42fc997ea4d2472baf42ac055d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+99d642951fd671d13e9be3ae5ff7477cb68c04a6")]
 [assembly: System.Reflection.AssemblyProductAttribute("AtelierClothingClient")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AtelierClothingClient")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

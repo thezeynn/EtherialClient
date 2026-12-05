@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
 using AtelierClothingClient.DealershipSystem.Core;
+using AtelierClothingClient.RPSystem.Bank;
+using AtelierClothingClient.RPSystem.Character;
+using AtelierClothingClient.RPSystem.Identity;
 using SDG.Unturned;
 using UnityEngine;
 using UnityEngine.UI;
@@ -171,7 +174,10 @@ namespace AtelierClothingClient
         {
             if (AtelierClothingClient.MapSystem.Core.MapClientController.IsMapOpen ||
                 DealershipClientController.IsMenuOpen ||
-                DealershipClientController.IsTesting)
+                DealershipClientController.IsTesting ||
+                BankClientController.IsBankOpen ||
+                CharCreatorClientController.IsCreatorOpen ||
+                IdentityClientController.IsIdentityOpen)
             {
                 isInsideMarkerZone = false;
                 isAimingMannequin = false;

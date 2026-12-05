@@ -3,6 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using AtelierClothingClient.DealershipSystem.Core;
 using AtelierClothingClient.MapSystem.Core;
+using AtelierClothingClient.RPSystem.Bank;
+using AtelierClothingClient.RPSystem.Character;
+using AtelierClothingClient.RPSystem.HUD;
+using AtelierClothingClient.RPSystem.Identity;
 using SDG.Framework.Modules;
 using SDG.Unturned;
 using UnityEngine;
@@ -50,7 +54,11 @@ namespace AtelierClothingClient
             controllerObj.AddComponent<AtelierShopClientController>();
             controllerObj.AddComponent<MapClientController>();
             controllerObj.AddComponent<DealershipClientController>();
-            LogDebug("AtelierShopClientController, MapClientController ve DealershipClientController baslatildi.");
+            controllerObj.AddComponent<RpHudClientController>();
+            controllerObj.AddComponent<BankClientController>();
+            controllerObj.AddComponent<CharCreatorClientController>();
+            controllerObj.AddComponent<IdentityClientController>();
+            LogDebug("Tum Client UI kontrolculeri baslatildi.");
         }
 
         public void shutdown()

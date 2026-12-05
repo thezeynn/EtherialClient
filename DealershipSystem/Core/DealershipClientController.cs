@@ -2,6 +2,9 @@ using System.Collections.Generic;
 using System.Globalization;
 using AtelierClothingClient.DealershipSystem.UI;
 using AtelierClothingClient.MapSystem.Core;
+using AtelierClothingClient.RPSystem.Bank;
+using AtelierClothingClient.RPSystem.Character;
+using AtelierClothingClient.RPSystem.Identity;
 using SDG.Unturned;
 using UnityEngine;
 
@@ -138,6 +141,9 @@ namespace AtelierClothingClient.DealershipSystem.Core
 
             bool otherUiBlocking = MapClientController.IsMapOpen
                                 || AtelierShopClientController.IsShopSessionActive
+                                || BankClientController.IsBankOpen
+                                || CharCreatorClientController.IsCreatorOpen
+                                || IdentityClientController.IsIdentityOpen
                                 || MapReflectionHelper.IsPauseMenuOpen()
                                 || MapReflectionHelper.IsVanillaDashboardActive();
 
@@ -266,8 +272,15 @@ namespace AtelierClothingClient.DealershipSystem.Core
         {
             if (!IsMenuOpen)
             {
-                if (!IsTesting && !MapClientController.IsMapOpen && !AtelierShopClientController.IsShopSessionActive)
+                if (!IsTesting &&
+                    !MapClientController.IsMapOpen &&
+                    !AtelierShopClientController.IsShopSessionActive &&
+                    !BankClientController.IsBankOpen &&
+                    !CharCreatorClientController.IsCreatorOpen &&
+                    !IdentityClientController.IsIdentityOpen)
+                {
                     DealershipReflectionHelper.CenterVehicleVanillaHint();
+                }
                 return;
             }
 
@@ -712,8 +725,13 @@ namespace AtelierClothingClient.DealershipSystem.Core
             {
                 DealershipReflectionHelper.SetModalFlags(lp, false);
 
-                if (!AtelierShopClientController.IsShopSessionActive)
+                if (!AtelierShopClientController.IsShopSessionActive &&
+                    !BankClientController.IsBankOpen &&
+                    !CharCreatorClientController.IsCreatorOpen &&
+                    !IdentityClientController.IsIdentityOpen)
+                {
                     DealershipReflectionHelper.SetVanillaHudVisible(true);
+                }
 
                 if (restoreCursor)
                 {
@@ -729,7 +747,11 @@ namespace AtelierClothingClient.DealershipSystem.Core
                         DealershipReflectionHelper.SetPlayerLookAngles(lp.look, _savedYaw, _savedPitch);
                     }
 
-                    if (!MapClientController.IsMapOpen && !AtelierShopClientController.IsShopSessionActive)
+                    if (!MapClientController.IsMapOpen &&
+                        !AtelierShopClientController.IsShopSessionActive &&
+                        !BankClientController.IsBankOpen &&
+                        !CharCreatorClientController.IsCreatorOpen &&
+                        !IdentityClientController.IsIdentityOpen)
                     {
                         MapReflectionHelper.EnsureLifeUiOpen();
                         if (!MapReflectionHelper.IsPauseMenuOpen() && !MapReflectionHelper.IsChatting())
